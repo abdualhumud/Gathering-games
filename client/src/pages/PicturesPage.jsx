@@ -162,15 +162,28 @@ function Round({ game, setGame }) {
         <span>{game.i + 1} / {game.puzzles.length}</span>
         <Timer duration={ROUND_TIME} running={running} onEnd={() => finish(false, 0)} />
       </div>
-      <div className="pic-clue" aria-label="الصورة">{p.clue}</div>
-      <div className="pic-slots" dir={p.lang === 'ar' ? 'rtl' : 'ltr'}>
-        {target.map((c, i) => (
-          <span key={i} className={`pic-slot ${word[i] ? 'full' : ''} ${result === 'fail' ? 'show' : ''}`}>
-            {word[i] || (result === 'fail' ? c : '')}
+      <div className="pic-clue" aria-label="الصور">
+        {p.clue.split(' ').map((c, i, a) => (
+          <span key={i} className="pic-clue-wrap">
+            <span className="pic-img">{c}</span>{i < a.length - 1 && <span className="pic-plus">+</span>}
           </span>
         ))}
       </div>
-      {p.answer.includes(' ') && <p className="pic-note">الكلمة من أكثر من جزء — اكتب الحروف بدون مسافات</p>}
+      <div className="pic-slots" dir={p.lang === 'ar' ? 'rtl' : 'ltr'}>
+        {p.answer.split(' ').map((w, wi, ws) => {
+          const off = ws.slice(0, wi).reduce((n, x) => n + x.length, 0);
+          return (
+            <span key={wi} className="pic-word">
+              {[...w].map((c, i) => (
+                <span key={i} className={`pic-slot ${word[off + i] ? 'full' : ''} ${result === 'fail' ? 'show' : ''}`}>
+                  {word[off + i] || (result === 'fail' ? c : '')}
+                </span>
+              ))}
+            </span>
+          );
+        })}
+      </div>
+      {p.multi && <p className="pic-note">كل صورة تمثّل كلمة — اجمعوها لتكوّن الكلمة أو الجملة</p>}
       {result ? (
         <div className="pic-result">
           <p className={result === 'ok' ? 'good' : 'bad'}>{result === 'ok' ? '✅ صح!' : `⏰ الجواب: ${p.answer}`}</p>

@@ -28,8 +28,29 @@ const EN = [
   ['🦒', 'giraffe'], ['🐧', 'penguin'], ['🦋', 'butterfly'], ['🕷️', 'spider'], ['🦈', 'shark'], ['🐙', 'octopus'], ['🐢', 'turtle'], ['🦉', 'owl'],
   ['🥷', 'ninja'], ['🧛', 'vampire'], ['🧙', 'wizard'], ['🤖', 'robot'], ['👻', 'ghost'], ['👽', 'alien'], ['🏰', 'castle'], ['🌋', 'volcano'],
 ];
+// Multi-picture puzzles: each separate picture is one word/part; together they spell the answer.
+// [ [pictures…], answer, level ]
+const AR_MULTI = [
+  [['🌊', '🔴'], 'البحر الأحمر', 1], [['🌊', '💀'], 'البحر الميت', 1], [['⚽', '🦶'], 'كرة القدم', 1], [['🏐', '✋'], 'كرة اليد', 1],
+  [['🏀', '🧺'], 'كرة السلة', 1], [['👁️', '☀️'], 'عين الشمس', 2], [['💧', '🌹'], 'ماء الورد', 2], [['🏠', '🕷️'], 'بيت العنكبوت', 2],
+  [['🪥', '🦷'], 'فرشاة الأسنان', 2], [['🚪', '🔔'], 'جرس الباب', 2], [['📖', '🐛'], 'دودة الكتب', 2], [['⭐', '🌊'], 'نجم البحر', 2],
+  [['🐴', '🌊'], 'حصان البحر', 2], [['🌙', '🍯'], 'شهر العسل', 3], [['❤️', '🦁'], 'قلب الأسد', 3], [['👁️', '🦅'], 'عين الصقر', 3],
+  [['🚢', '🏜️'], 'سفينة الصحراء', 3], [['👨', '🦌'], 'أبو ظبي', 3],
+];
+const EN_MULTI = [
+  [['⭐', '🐟'], 'starfish', 1], [['🌞', '🌸'], 'sunflower', 1], [['🌧️', '🏹'], 'rainbow', 1], [['⚽', '🦶'], 'football', 1],
+  [['❄️', '👨'], 'snowman', 1], [['🦷', '🪥'], 'toothbrush', 1], [['🚪', '🔔'], 'doorbell', 2], [['📖', '🐛'], 'bookworm', 2],
+  [['🧈', '🪰'], 'butterfly', 2], [['🔥', '🐶'], 'hotdog', 2], [['👁️', '⚽'], 'eyeball', 2], [['🌙', '💡'], 'moonlight', 2],
+  [['🐱', '🐟'], 'catfish', 2], [['🏠', '🐝'], 'beehive', 2], [['🌲', '🍎'], 'pineapple', 3], [['🧱', '🐛'], 'caterpillar', 3],
+  [['🥜', '🧈'], 'peanutbutter', 3], [['🐶', '🏠'], 'doghouse', 2], [['🍯', '🌙'], 'honeymoon', 3], [['⏰', '🕰️'], 'clock', 1],
+];
 const level = (i, n) => (i < n * 0.4 ? 1 : i < n * 0.75 ? 2 : 3);
-export const PICTURES = [
+const ALL = [
+  ...AR_MULTI.map(([clue, answer, level], i) => ({ id: `am${i}`, clue: clue.join(' '), answer, lang: 'ar', level, multi: true })),
+  ...EN_MULTI.filter(([, a]) => a !== 'clock').map(([clue, answer, level], i) => ({ id: `em${i}`, clue: clue.join(' '), answer, lang: 'en', level, multi: true })),
   ...AR.map(([clue, answer], i) => ({ id: `a${i}`, clue, answer, lang: 'ar', level: level(i, AR.length) })),
   ...EN.map(([clue, answer], i) => ({ id: `e${i}`, clue, answer, lang: 'en', level: level(i, EN.length) })),
 ];
+
+const seen = new Set();
+export const PICTURES = ALL.filter(p => !seen.has(p.answer) && seen.add(p.answer));

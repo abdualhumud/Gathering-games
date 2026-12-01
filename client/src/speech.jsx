@@ -1,7 +1,7 @@
 // 🔊 Text-to-speech for the «اسمع اللهجة / اسمع اللغة / لغة إنجليزية» questions.
 // Uses the browser's built-in speechSynthesis — voices differ per device, so the
 // button only appears when a matching voice exists, and the text is always shown.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { isMuted } from './sound';
 
 const LANG = {
@@ -35,7 +35,7 @@ export function speakable(q) {
   if (q.category === 'اسمع اللغة' && phrase) {
     return { text: phrase, lang: (q.answer && LANG[q.answer.replace(/^ال/, 'ال')]) || langFromScript(phrase) };
   }
-  if (q.category === 'اسمع اللهجة' && phrase) return { text: phrase, lang: 'ar-SA' };
+  // dialects are deliberately NOT read by TTS — a standard-Arabic voice would misrepresent them
   if (q.category === 'لغة إنجليزية' && phrase && /^[\x20-\x7e]+$/.test(phrase)) return { text: phrase, lang: 'en-US' };
   return null;
 }
@@ -71,15 +71,62 @@ export function speak(text, lang) {
   synth.speak(u);
 }
 
+// Pre-rendered clips (client/public/audio): «اسمع واعرف» questions carry the clip number in their text.
+const AUDIO_BASE = `${import.meta.env.BASE_URL}audio/`;
+function clipUrl(q) {
+  const t = (q && q.text) || '';
+  const l = t.match(/المقطع الصوتي رقم (\d+)/);
+  if (l) return `${AUDIO_BASE}lang-${l[1]}.mp3`;
+  const d = t.match(/مقطع اللهجة رقم (\d+)/);
+  return d ? `${AUDIO_BASE}dialect-${d[1]}.mp3` : null;
+}
+const clipCache = new Map();
+function clipExists(url) {
+  if (!clipCache.has(url)) {
+    clipCache.set(url, fetch(url, { method: 'HEAD' })
+      .then(r => r.ok && /audio/.test(r.headers.get('content-type') || ''))
+      .catch(() => false));
+  }
+  return clipCache.get(url);
+}
+
+function ClipPlayer({ url }) {
+  const [ok, setOk] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    let live = true;
+    clipExists(url).then(v => { if (live) setOk(v); });
+    return () => { live = false; ref.current?.pause(); };
+  }, [url]);
+  if (!ok) return null;
+  const toggle = () => {
+    const a = ref.current;
+    if (!a) return;
+    if (playing) { a.pause(); a.currentTime = 0; setPlaying(false); return; }
+    if (isMuted()) return;
+    a.currentTime = 0;
+    a.play().then(() => setPlaying(true)).catch(() => {});
+  };
+  return (
+    <>
+      <audio ref={ref} src={url} preload="auto" onEnded={() => setPlaying(false)} />
+      <button type="button" className="speak-btn" onClick={toggle}>{playing ? '⏹ إيقاف' : '▶ شغّل المقطع'}</button>
+    </>
+  );
+}
+
 /** Question text with a 🔊 button when the question can be read aloud. */
 export function QText({ q, className }) {
   const s = speakable(q);
   const ready = useVoiceReady(s && s.lang);
   const qid = q && q.id;
   useEffect(() => () => { if (hasSynth()) window.speechSynthesis.cancel(); }, [qid]);
+  const clip = clipUrl(q);
   return (
     <>
       <p className={className}>{q?.text}</p>
+      {clip && <ClipPlayer key={clip} url={clip} />}
       {s && ready && (
         <button type="button" className="speak-btn" onClick={() => speak(s.text, s.lang)} aria-label="استمع">
           🔊 استمع
