@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-**ألعاب التجمعات** is an Arabic-language social party games platform. Five games exist: three (اسبقهم, حروف, لوحة المال) have a local (offline, same-device) mode and an online room mode via WebSockets (server-authoritative, see «Online rooms»); two newer ones are local-only (see «Newer local games»).
+**ألعاب التجمعات** is an Arabic-language social party games platform. Six games exist: four (اسبقهم, حروف, لوحة المال, صور وكلمات) have a local (offline, same-device) mode and an online room mode via WebSockets (server-authoritative, see «Online rooms»); الدخيل and المزاد are local-only (see «Newer local games»).
 
 ---
 
@@ -317,7 +317,7 @@ so reconnecting = "send me the state again".
 | `room:rejoin {game, code, token}` | re-attach to the same seat after refresh / lost connection |
 | `room:leave` · `room:action {type, …}` | leave · game action (`start`, `buzz`, `answer`, `pick`, `power`, `select`, `settings`, `team`, `restart`, host `kick`/`skip`/`adjust`/`next`) |
 
-Games: `asbiqhum` · `money` · `huroof`. Server → client also `room:kicked`, `room:replaced`.
+Games: `asbiqhum` · `money` · `huroof` · `pictures`. Server → client also `room:kicked`, `room:replaced`.
 
 - **TV display seat:** `room:create {display: true}` (no name needed) creates a seat with
   `role: 'display'` that hosts the room but never plays — no team, no score, cannot buzz/answer,
@@ -418,17 +418,22 @@ answer (local) or the script (online, where answers are never sent). No audio fi
 
 ## Newer local games (no server needed)
 
-- **صور وكلمات** (`/pictures`, `pages/PicturesPage.jsx`, data in `data/pictures.js`): emoji clue → rebuild the
-  word from letter tiles (Arabic/English/mixed, 6/10/15 rounds, 40 s, 2 hints, pass-the-device turns, easy→hard ramp).
-  Multi-picture puzzles (`AR_MULTI`/`EN_MULTI`): several separate pictures, each = one word; together they spell the answer
-  (e.g. 🌊+🔴 → البحر الأحمر). Pictures are emoji, shown as separate cards.
-  Original design — no external images. Add puzzles to `AR`/`EN` arrays (one unambiguous answer per clue).
+- **صور وكلمات** (`/pictures`, `pages/PicturesPage.jsx`, online `rooms/PicturesRoom.jsx` + `server/games/pictures.js`),
+  modelled on b22.games «تحدي الصور»: several separate pictures (emoji cards), each = one word; together = the answer
+  (🌊+🔴 → البحر الأحمر). **Bank source: `server/pictures.js`** (singles + `AR_MULTI`/`EN_MULTI` with hint/alts) →
+  `npm run build:questions` writes `client/src/data/pictures.json`. Answers: letter tiles or typing; `normalizeAnswer`
+  (same in client `data/pictures.js` — keep in sync) ignores tashkeel/hamza/ة/ى/«ال»/spaces. Modes:
+  «المراحل» (solo levels, progress `gg-pic-done`, hint balance `gg-pic-hints`, solve ≤ 15 s = free hint),
+  «طور العرض» (TV, 2 teams, host reveals then picks «من أجاب الإجابة الصحيحة؟»), «غرفة أونلاين» (all vs all:
+  typed/tiles guesses, per-player hints −20, speed points + first-solver bonus, round ends when all solved),
+  «جماعي» (pass the device), «بنك صوري» (own puzzles incl. photos — FileReader → canvas ≤ 320 px JPEG data: URL in
+  `gg-pic-bank`; local only, never sent to the server; CSP allows `data:` images, not `blob:`).
 - **الدخيل** (`/imposter`, `pages/ImposterPage.jsx`): pass-the-phone social deduction, 3–8 players, word sets in `SETS`.
 - **المزاد** (`/auction`, `pages/AuctionPage.jsx`, data `data/auction.js`): modelled on almzad.co's rules — «اذكر أكبر عدد من…»;
   2 teams pick a cell (6 categories × 6 cells: 2×200/400/600), bid «أقدر N» alternately, one withdraws → the other must name N
   items before the timer; judge taps ✅/❌ (reference answers behind a button). Success → points to the bidder, failure → to the
   opponent. Powers (once per team): 2×, −2 (fewer needed), 🏴‍☠️ steal the auction, 🔒 lock the auction. Add lists to `RAW`.
-- Not yet online (a room engine would go in `server/games/` following `moneyboard.js`).
+- الدخيل and المزاد are not online yet (a room engine would go in `server/games/` following `pictures.js`).
 
 ## «اسمع واعرف» (audio category)
 

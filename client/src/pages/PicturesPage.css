@@ -31,3 +31,33 @@
 .pic-img { display: grid; place-items: center; width: clamp(76px, 22vw, 110px); aspect-ratio: 1; font-size: clamp(2.8rem, 12vw, 4.6rem); background: var(--surface2); border: 1px solid var(--border); border-radius: 18px; }
 .pic-plus { font-size: 1.6rem; font-weight: 900; color: var(--muted); }
 .pic-word { display: inline-flex; gap: 6px; margin: 0 8px; }
+.pic-example { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 6px 0 18px; }
+.pic-example .pic-img { width: 64px; font-size: 2.4rem; }
+.pic-eq { font-weight: 900; font-size: 1.2rem; }
+.pic-modes { display: grid; gap: 10px; }
+.pic-mode { text-align: start; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 4px; cursor: pointer; }
+.pic-mode b { font-size: 1.1rem; } .pic-mode span { color: var(--muted); font-size: .9rem; }
+.pic-mode.primary { border: 2px solid var(--accent); }
+.pic-lang { display: inline-block; margin-top: 10px; padding: 3px 12px; border-radius: 999px; background: var(--surface2); color: var(--muted); font-size: .8rem; font-weight: 700; }
+.pic-hint { margin-top: 8px; font-weight: 800; color: var(--accent); }
+.pic-type { display: flex; gap: 8px; margin: 14px 0; } .pic-type .input-field { flex: 1; }
+.pic-levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; margin-top: 16px; }
+.pic-lv { height: 44px; border-radius: 10px; background: var(--surface); border: 1.5px solid var(--border-strong); font-weight: 800; cursor: pointer; }
+.pic-lv.l2 { border-color: #f59e0b; } .pic-lv.l3 { border-color: var(--red); }
+.pic-lv.done { background: var(--accent); color: #fff; border-color: var(--accent); }
+.pic-img img { width: 100%; height: 100%; object-fit: cover; border-radius: 16px; }
+.pic-img { overflow: hidden; }
+.pic-clue.big .pic-img { width: clamp(110px, 18vw, 220px); font-size: clamp(4rem, 9vw, 8rem); }
+.pic-tv { max-width: 1100px; }
+.pic-q { font-size: 1.5rem; font-weight: 900; margin: 10px 0; }
+.pic-team { padding: 14px 28px; border-radius: 14px; background: var(--tc); color: #fff; font-weight: 900; font-size: 1.1rem; cursor: pointer; }
+.pic-tvscores { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+.pic-plate { background: var(--surface); border: 1px solid var(--border); border-top: 5px solid var(--tc); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; }
+.pic-plate span { font-size: 2rem; font-weight: 900; }
+.pic-banklist { margin-top: 14px; }
+.pic-bankrow { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--border); padding-top: 8px; }
+.pic-bankrow .pic-img { width: 48px; font-size: 1.6rem; border-radius: 10px; }
+.pic-bankrow .grow { flex: 1; font-weight: 800; }
+.pic-ranking { margin-top: 16px; gap: 0; }
+.pic-solved { color: var(--green); font-weight: 800; font-size: .85rem; }
+.rk-theme-pic { --rk-accent: #0e7490; --rk-ink: #fff; }

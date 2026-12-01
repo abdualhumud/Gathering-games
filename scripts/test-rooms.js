@@ -166,6 +166,43 @@ async function testHuroof(url) {
   console.log('✓ huroof: centre start, letter match, buzz, steal, select rights, path win');
 }
 
+async function testPictures(url) {
+  const { PICTURES } = require('../server/pictures.js');
+  const byId = new Map(PICTURES.map(p => [p.id, p]));
+  const a = client(url), b = client(url);
+  const created = await a.req('room:create', { game: 'pictures', name: 'منى' });
+  assert(created.ok, 'create pictures');
+  assert((await b.req('room:join', { game: 'pictures', code: created.code, name: 'علي' })).ok);
+  assert((await a.act('settings', { rounds: 5, seconds: 30, lang: 'ar' })).ok);
+  assert((await a.act('start')).ok);
+  // round 1: a solves after a wrong guess and a hint, b solves second → round ends early
+  let st = await a.until(s => s.phase === 'round' && s.idx === 0);
+  assert(!JSON.stringify(st).includes(byId.get(st.puzzle.id).answer.replace(/\s/g, '') + '"'), 'answer must not leak as a string');
+  assert(!('answer' in st.puzzle), 'no answer field');
+  const p0 = byId.get(st.puzzle.id);
+  assert.strictEqual(p0.lang, 'ar', 'lang setting respected');
+  assert.strictEqual(st.puzzle.tiles.length >= p0.answer.replace(/\s/g, '').length, true, 'tiles contain the letters');
+  assert.strictEqual((await a.act('guess', { text: 'خطأ خطأ' })).ok, false, 'wrong guess rejected');
+  assert((await a.act('hint', { kind: 'letter' })).ok, 'letter hint');
+  st = await a.until(s => s.mine && s.mine.revealed.length === 1);
+  assert.strictEqual(st.mine.revealed[0], [...p0.answer.replace(/\s/g, '')][0], 'first letter revealed');
+  assert.strictEqual(b.state.mine.revealed.length, 0, 'hints are per player');
+  assert((await a.act('guess', { text: p0.answer })).ok, 'correct guess');
+  st = await a.until(s => s.mine && s.mine.solved);
+  assert(st.mine.points >= 10 && st.mine.points <= 100, 'first solver points incl. hint penalty ' + st.mine.points);
+  assert((await b.act('guess', { text: '  ' + p0.answer.replace(/^ال/, '') + '!' })).ok, 'lenient match');
+  st = await a.until(s => s.phase === 'result');
+  assert.strictEqual(st.result.answer, p0.answer, 'answer shown after round');
+  assert.strictEqual(st.result.solvers.length, 2);
+  // round 2 times out
+  st = await a.until(s => s.phase === 'round' && s.idx === 1);
+  assert.strictEqual((await b.act('guess', { text: 'x'.repeat(61) })).ok, false, 'too long guess rejected');
+  st = await a.until(s => s.phase === 'result' && s.idx === 1, 6000);
+  assert.strictEqual(st.result.solvers.length, 0);
+  for (const s of [a, b]) s.disconnect();
+  console.log('✓ pictures: per-player hints, lenient answers, speed points, no answer leak, timeout');
+}
+
 async function testRobustness(url) {
   const a = client(url), b = client(url);
   // garbage never crashes the server
@@ -278,6 +315,7 @@ async function testSecurity(url) {
     await testAsbiqhum(url);
     await testMoney(url);
     await testHuroof(url);
+    await testPictures(url);
     await testDisplayAndCaptain(url);
     await testSecurity(url);   // last: it uses up this address's quotas
     const health = await (await fetch(url + '/api/health')).json();

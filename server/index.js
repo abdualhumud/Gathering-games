@@ -19,6 +19,7 @@ const { RoomManager, cleanName } = require('./rooms');
 const { AsbiqhumGame } = require('./games/asbiqhum');
 const { HuroofGame } = require('./games/huroof');
 const { MoneyBoardGame, VALID_CATEGORIES } = require('./games/moneyboard');
+const { PicturesGame } = require('./games/pictures');
 const { questions } = require('./questions');
 
 const PORT = process.env.PORT || 3001;
@@ -104,6 +105,7 @@ const rooms = new RoomManager(io, {
   asbiqhum: AsbiqhumGame,
   huroof: HuroofGame,
   money: MoneyBoardGame,
+  pictures: PicturesGame,
 });
 
 // ── REST ──────────────────────────────────────────────────────────────────────

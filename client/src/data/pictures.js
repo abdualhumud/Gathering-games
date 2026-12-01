@@ -1,56 +1,27 @@
-// «صور وكلمات» — emoji clue sets (no image assets). Each item: clue (1–3 emoji), answer, lang, level 1–3.
-// One clear answer per clue; compound words use the emoji of their parts.
-const AR = [
-  // 1 — easy
-  ['🐪', 'جمل'], ['🦁', 'أسد'], ['🐘', 'فيل'], ['🐎', 'حصان'], ['🐑', 'خروف'], ['🐓', 'ديك'], ['🐟', 'سمكة'], ['🐍', 'ثعبان'],
-  ['🦅', 'نسر'], ['🐢', 'سلحفاة'], ['🐒', 'قرد'], ['🦒', 'زرافة'], ['🐝', 'نحلة'], ['🦋', 'فراشة'], ['🐧', 'بطريق'], ['🐬', 'دلفين'],
-  ['🌹', 'وردة'], ['🌴', 'نخلة'], ['🌙', 'قمر'], ['☀️', 'شمس'], ['⭐', 'نجمة'], ['☁️', 'سحابة'], ['🌈', 'قوس قزح'], ['🔥', 'نار'],
-  ['🍎', 'تفاحة'], ['🍌', 'موزة'], ['🍉', 'بطيخ'], ['🍇', 'عنب'], ['🍊', 'برتقالة'], ['🥕', 'جزرة'], ['🍅', 'طماطم'], ['🍞', 'خبز'],
-  ['☕', 'قهوة'], ['🍯', 'عسل'], ['🥚', 'بيضة'], ['🧀', 'جبن'], ['🍚', 'أرز'], ['🚗', 'سيارة'], ['✈️', 'طائرة'], ['🚢', 'سفينة'],
-  ['🚲', 'دراجة'], ['🚂', 'قطار'], ['🏠', 'بيت'], ['🕌', 'مسجد'], ['🔑', 'مفتاح'], ['⏰', 'منبه'], ['📖', 'كتاب'], ['✏️', 'قلم'],
-  ['📱', 'جوال'], ['💡', 'مصباح'], ['👑', 'تاج'], ['⚽', 'كرة'], ['🎂', 'كعكة'], ['👓', 'نظارة'], ['👟', 'حذاء'], ['🧳', 'حقيبة'],
-  // 2 — medium
-  ['🌞🌻', 'دوار الشمس'], ['📚🏫', 'مدرسة'], ['✈️🏢', 'مطار'], ['🌴🌊', 'شاطئ'], ['🐪🏜️', 'صحراء'], ['🌧️☔', 'مطر'], ['🕷️', 'عنكبوت'], ['🦂', 'عقرب'],
-  ['🏥🚑', 'مستشفى'], ['❄️', 'ثلج'], ['🕰️', 'ساعة'], ['🎻', 'كمان'], ['🥁', 'طبل'], ['🔭', 'تلسكوب'],
-  ['🔬', 'مجهر'], ['🧭', 'بوصلة'], ['⚖️', 'ميزان'], ['🪁', 'طائرة ورقية'], ['🛡️', 'درع'], ['🔒', 'قفل'], ['🌋', 'بركان'],
-  // 3 — hard
-  ['🦎', 'سحلية'], ['🦔', 'قنفذ'], ['🦚', 'طاووس'], ['🦩', 'فلامنغو'], ['🦦', 'سمور'], ['🦘', 'كنغر'], ['🥥', 'جوز الهند'], ['🫒', 'زيتون'],
-  ['🪵🔨', 'نجّار'], ['🧵🪡', 'خياطة'], ['🪔', 'فانوس'], ['🕯️', 'شمعة'], ['🧲', 'مغناطيس'], ['⚓', 'مرساة'], ['🗼', 'برج'],
-];
-const EN = [
-  [ '🐶', 'dog'], ['🐱', 'cat'], ['🐟', 'fish'], ['🐦', 'bird'], ['🐴', 'horse'], ['🐮', 'cow'], ['🐷', 'pig'], ['🐸', 'frog'],
-  ['🍎', 'apple'], ['🍌', 'banana'], ['🍕', 'pizza'], ['🍔', 'burger'], ['🍦', 'ice cream'], ['🍪', 'cookie'], ['🥛', 'milk'], ['🍓', 'strawberry'],
-  ['☀️', 'sun'], ['🌙', 'moon'], ['⭐', 'star'], ['🌳', 'tree'], ['🌸', 'flower'], ['🔥', 'fire'], ['❄️', 'snow'], ['🌧️', 'rain'],
-  ['🚗', 'car'], ['✈️', 'plane'], ['🚌', 'bus'], ['🚲', 'bike'], ['🚀', 'rocket'], ['🏠', 'house'], ['📖', 'book'], ['⏰', 'clock'],
-  ['🎁', 'gift'], ['👑', 'crown'], ['🔑', 'key'], ['💡', 'bulb'], ['📷', 'camera'], ['🎸', 'guitar'], ['⚽', 'football'], ['🎂', 'cake'],
-  ['🐝🏠', 'beehive'], ['🌞🌻', 'sunflower'], ['🔥🐉', 'dragon'], ['❄️⛄', 'snowman'], ['🌧️🌈', 'rainbow'], ['🏀🥅', 'basketball'], ['🐟🎣', 'fishing'],
-  ['🏖️☀️', 'beach'], ['📚🏫', 'school'], ['✈️🏢', 'airport'], ['🍞🧈', 'butter'],
-  ['🦒', 'giraffe'], ['🐧', 'penguin'], ['🦋', 'butterfly'], ['🕷️', 'spider'], ['🦈', 'shark'], ['🐙', 'octopus'], ['🐢', 'turtle'], ['🦉', 'owl'],
-  ['🥷', 'ninja'], ['🧛', 'vampire'], ['🧙', 'wizard'], ['🤖', 'robot'], ['👻', 'ghost'], ['👽', 'alien'], ['🏰', 'castle'], ['🌋', 'volcano'],
-];
-// Multi-picture puzzles: each separate picture is one word/part; together they spell the answer.
-// [ [pictures…], answer, level ]
-const AR_MULTI = [
-  [['🌊', '🔴'], 'البحر الأحمر', 1], [['🌊', '💀'], 'البحر الميت', 1], [['⚽', '🦶'], 'كرة القدم', 1], [['🏐', '✋'], 'كرة اليد', 1],
-  [['🏀', '🧺'], 'كرة السلة', 1], [['👁️', '☀️'], 'عين الشمس', 2], [['💧', '🌹'], 'ماء الورد', 2], [['🏠', '🕷️'], 'بيت العنكبوت', 2],
-  [['🪥', '🦷'], 'فرشاة الأسنان', 2], [['🚪', '🔔'], 'جرس الباب', 2], [['📖', '🐛'], 'دودة الكتب', 2], [['⭐', '🌊'], 'نجم البحر', 2],
-  [['🐴', '🌊'], 'حصان البحر', 2], [['🌙', '🍯'], 'شهر العسل', 3], [['❤️', '🦁'], 'قلب الأسد', 3], [['👁️', '🦅'], 'عين الصقر', 3],
-  [['🚢', '🏜️'], 'سفينة الصحراء', 3], [['👨', '🦌'], 'أبو ظبي', 3],
-];
-const EN_MULTI = [
-  [['⭐', '🐟'], 'starfish', 1], [['🌞', '🌸'], 'sunflower', 1], [['🌧️', '🏹'], 'rainbow', 1], [['⚽', '🦶'], 'football', 1],
-  [['❄️', '👨'], 'snowman', 1], [['🦷', '🪥'], 'toothbrush', 1], [['🚪', '🔔'], 'doorbell', 2], [['📖', '🐛'], 'bookworm', 2],
-  [['🧈', '🪰'], 'butterfly', 2], [['🔥', '🐶'], 'hotdog', 2], [['👁️', '⚽'], 'eyeball', 2], [['🌙', '💡'], 'moonlight', 2],
-  [['🐱', '🐟'], 'catfish', 2], [['🏠', '🐝'], 'beehive', 2], [['🌲', '🍎'], 'pineapple', 3], [['🧱', '🐛'], 'caterpillar', 3],
-  [['🥜', '🧈'], 'peanutbutter', 3], [['🐶', '🏠'], 'doghouse', 2], [['🍯', '🌙'], 'honeymoon', 3], [['⏰', '🕰️'], 'clock', 1],
-];
-const level = (i, n) => (i < n * 0.4 ? 1 : i < n * 0.75 ? 2 : 3);
-const ALL = [
-  ...AR_MULTI.map(([clue, answer, level], i) => ({ id: `am${i}`, clue: clue.join(' '), answer, lang: 'ar', level, multi: true })),
-  ...EN_MULTI.filter(([, a]) => a !== 'clock').map(([clue, answer, level], i) => ({ id: `em${i}`, clue: clue.join(' '), answer, lang: 'en', level, multi: true })),
-  ...AR.map(([clue, answer], i) => ({ id: `a${i}`, clue, answer, lang: 'ar', level: level(i, AR.length) })),
-  ...EN.map(([clue, answer], i) => ({ id: `e${i}`, clue, answer, lang: 'en', level: level(i, EN.length) })),
-];
+// Puzzle bank is generated from server/pictures.js (npm run build:questions) — edit it there.
+import PICTURES from './pictures.json';
 
-const seen = new Set();
-export const PICTURES = ALL.filter(p => !seen.has(p.answer) && seen.add(p.answer));
+export { PICTURES };
+
+/** Same rules as server/pictures.js normalizeAnswer — keep them in sync. */
+export function normalizeAnswer(s) {
+  return String(s || '').toLowerCase()
+    .replace(/[ً-ٰٟـ]/g, '')
+    .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+    .split(/\s+/).map(w => w.replace(/^ال(?=..)/, '')).join('')
+    .replace(/[^\p{L}\p{N}]/gu, '');
+}
+export const isCorrect = (p, guess) => [p.answer, ...(p.alts || [])].some(a => normalizeAnswer(a) === normalizeAnswer(guess));
+
+const AR_DECOYS = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي'.split('');
+const EN_DECOYS = 'abcdefghijklmnopqrstuvwxyz'.split('');
+export const shuffle = a => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
+export const letters = ans => [...ans.replace(/\s/g, '')];
+const isArabic = s => /[؀-ۿ]/.test(s);
+/** Answer letters + a few decoys, shuffled. */
+export function makeTiles(answer) {
+  const need = letters(answer);
+  const pool = (isArabic(answer) ? AR_DECOYS : EN_DECOYS).filter(c => !need.includes(c));
+  const extra = shuffle(pool).slice(0, Math.max(3, Math.min(6, 14 - need.length)));
+  return shuffle([...need, ...extra]).map((ch, i) => ({ id: i, ch }));
+}
