@@ -64,6 +64,17 @@ function SpyArt() {
   );
 }
 
+function GavelArt() {
+  return (
+    <svg viewBox="0 0 120 80" className="home-art" aria-hidden="true">
+      <rect x="20" y="62" width="80" height="10" rx="5" fill="currentColor" opacity="0.2" />
+      <rect x="50" y="14" width="40" height="18" rx="5" fill="currentColor" transform="rotate(-30 70 23)" />
+      <rect x="36" y="38" width="46" height="8" rx="4" fill="currentColor" transform="rotate(-30 59 42)" />
+      <text x="96" y="34" fontSize="22" fontWeight="900" fill="currentColor" fontFamily="Tajawal">٧</text>
+    </svg>
+  );
+}
+
 const GAMES = [
   {
     path: '/asbiqhum', cls: 'g-asbiq', title: 'اسبقهم', art: <BuzzerArt />,
@@ -89,6 +100,11 @@ const GAMES = [
     path: '/imposter', cls: 'g-spy', title: 'الدخيل', art: <SpyArt />,
     desc: 'الكل يعرف الكلمة إلا واحد. ناقشوا وكشفوا الدخيل قبل ما يكشفكم.',
     meta: ['٣–٨ لاعبين', 'جهاز واحد'],
+  },
+  {
+    path: '/auction', cls: 'g-auc', title: 'المزاد', art: <GavelArt />,
+    desc: 'اذكر أكبر عدد من… الفريقان يتزايدون على الرقم، والأعلى يلتزم به قبل ما يخلص الوقت.',
+    meta: ['فريقان', 'مزايدة وتحدي'],
   },
 ];
 

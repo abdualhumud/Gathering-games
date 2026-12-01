@@ -116,7 +116,7 @@ Every question object has this shape:
 - Options are **shuffled whenever a question is drawn** (`withShuffledOptions`) — the
   source files list the correct answer first, so never show `options` unshuffled.
 
-**Bank size:** 5,988 verified questions in 49 categories (target range 4,000–6,000).
+**Bank size:** 6,030 verified questions in 50 categories (target range 4,000–6,000).
 
 **Difficulty (reviewed by hand, 3 levels):** 1 سهل / 2 متوسط / 3 صعب — currently
 1,066 / 2,208 / 1,664, and every category has ≥ 8 questions at each level.
@@ -144,7 +144,7 @@ The client remembers recently seen question ids in `localStorage` (`gg-seen-ques
 and `pickFresh()` prefers unseen questions, so consecutive games don't repeat.
 
 MoneyBoard categories are **derived from the bank** (every category with ≥ 6 questions —
-currently 49) on both client and server, so they can't drift apart.
+currently 50) on both client and server, so they can't drift apart.
 
 ---
 
@@ -224,7 +224,7 @@ team-coloured top border and «الدور» tag; white question card with a navy
 options; super powers as soft round tokens. Amounts use Latin digits (`toLocaleString('en-US')`).
 
 **Gameplay:**
-- 2 teams, 6 categories chosen from 49 available (or 🎲 random)
+- 2 teams, 6 categories chosen from 50 available (or 🎲 random)
 - **Always 6 questions per category (36 total):** 2 × 200 (سهل), 2 × 400 (متوسط), 2 × 600 (صعب) —
   higher amount = harder question. Cells are ordered `[200,400,600,200,400,600]` on both client
   (`buildLocalBoard(cats)`) and server (`POINTS` in games/moneyboard.js); the board pairs
@@ -420,6 +420,21 @@ answer (local) or the script (online, where answers are never sent). No audio fi
 
 - **صور وكلمات** (`/pictures`, `pages/PicturesPage.jsx`, data in `data/pictures.js`): emoji clue → rebuild the
   word from letter tiles (Arabic/English/mixed, 6/10/15 rounds, 40 s, 2 hints, pass-the-device turns, easy→hard ramp).
+  Multi-picture puzzles (`AR_MULTI`/`EN_MULTI`): several separate pictures, each = one word; together they spell the answer
+  (e.g. 🌊+🔴 → البحر الأحمر). Pictures are emoji, shown as separate cards.
   Original design — no external images. Add puzzles to `AR`/`EN` arrays (one unambiguous answer per clue).
 - **الدخيل** (`/imposter`, `pages/ImposterPage.jsx`): pass-the-phone social deduction, 3–8 players, word sets in `SETS`.
+- **المزاد** (`/auction`, `pages/AuctionPage.jsx`, data `data/auction.js`): modelled on almzad.co's rules — «اذكر أكبر عدد من…»;
+  2 teams pick a cell (6 categories × 6 cells: 2×200/400/600), bid «أقدر N» alternately, one withdraws → the other must name N
+  items before the timer; judge taps ✅/❌ (reference answers behind a button). Success → points to the bidder, failure → to the
+  opponent. Powers (once per team): 2×, −2 (fewer needed), 🏴‍☠️ steal the auction, 🔒 lock the auction. Add lists to `RAW`.
 - Not yet online (a room engine would go in `server/games/` following `moneyboard.js`).
+
+## «اسمع واعرف» (audio category)
+
+`scripts/build-audio.js` (needs `espeak-ng` + `ffmpeg`) renders 22 language passages from `scripts/audio-sources.js` to
+`client/public/audio/lang-N.mp3` and writes `server/bank/44_listen.txt` (also 20 written dialect passages from
+`scripts/dialect-sources.js`). `QText` (`speech.jsx`) shows a ▶ player when the question text has «المقطع الصوتي رقم N»
+(lang clip) or «مقطع اللهجة رقم N» (plays `audio/dialect-N.mp3` only if that file exists — **no dialect audio is shipped**; record real
+clips and drop them in). Voices are espeak (robotic) — replace `lang-N.mp3` with real recordings for better quality.
+Dialects are never read by TTS (a standard-Arabic voice would misrepresent them).
