@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PICTURES, isCorrect, makeTiles, letters, shuffle } from '../data/pictures';
+import PHOTOS from '../data/photos.json';
 import { play } from '../sound';
 import Timer from '../components/Timer';
 import PicturesRoom from '../rooms/PicturesRoom';
@@ -38,12 +39,22 @@ export function PicRow({ pics, big }) {
     <div className={`pic-clue ${big ? 'big' : ''}`} aria-label="الصور">
       {pics.map((c, i) => (
         <span key={i} className="pic-clue-wrap">
-          <span className="pic-img">{typeof c === 'string' && c.startsWith('data:image/') ? <img src={c} alt="" /> : c}</span>
+          <span className="pic-img"><Pic c={c} /></span>
           {i < pics.length - 1 && <span className="pic-plus">+</span>}
         </span>
       ))}
     </div>
   );
+}
+
+// Emoji → openly-licensed photo (data/photos.json, files in public/pics). People are never shown as photos.
+const PHOTO_BASE = `${import.meta.env.BASE_URL}`;
+const photosOn = () => { try { return localStorage.getItem('gg-pic-style') !== 'emoji'; } catch { return true; } };
+function Pic({ c }) {
+  if (typeof c === 'string' && c.startsWith('data:image/')) return <img src={c} alt="" />;
+  const ph = PHOTOS[c];
+  if (ph && photosOn()) return <img src={PHOTO_BASE + ph.f} alt="" loading="lazy" />;
+  return c;
 }
 
 export function LangTag({ lang }) {
@@ -130,6 +141,8 @@ export default function PicturesPage() {
   const navigate = useNavigate();
   const [mode, setMode] = useState(() => (inviteCode() || hasSeat('pictures') ? 'room' : null));
   const back = () => setMode(null);
+  const [style, setStyle] = useState(() => (photosOn() ? 'photo' : 'emoji'));
+  const [credits, setCredits] = useState(false);
 
   if (mode === 'room') return <PicturesRoom onExit={back} />;
   if (mode === 'levels') return <Levels onExit={back} />;
@@ -137,6 +150,12 @@ export default function PicturesPage() {
   if (mode === 'tv') return <TvGame onExit={back} />;
   if (mode === 'bank') return <Bank onExit={back} />;
 
+  const toggleStyle = () => {
+    const v = style === 'photo' ? 'emoji' : 'photo';
+    try { localStorage.setItem('gg-pic-style', v); } catch { /* ignore */ }
+    setStyle(v);
+  };
+  if (credits) return <Credits onExit={() => setCredits(false)} />;
   const MODES = [
     ['levels', 'المراحل', `${LEVELS.length} مرحلة تتدرج من السهل للصعب — العب لحالك واجمع التلميحات`],
     ['tv', 'طور العرض', 'على شاشة كبيرة: فريقان، والمقدّم يحدد من جاوب صح'],
@@ -155,6 +174,29 @@ export default function PicturesPage() {
           <button key={k} className={`pic-mode ${k === 'levels' ? 'primary' : ''}`} onClick={() => setMode(k)}>
             <b>{t}</b><span>{d}</span>
           </button>
+        ))}
+      </div>
+      <div className="pic-row pic-foot">
+        <button className="pic-chip" onClick={toggleStyle}>{style === 'photo' ? '🖼️ صور حقيقية' : '😀 إيموجي'} — تغيير</button>
+        <button className="pic-chip" onClick={() => setCredits(true)}>مصادر الصور</button>
+      </div>
+    </div>
+  );
+}
+
+function Credits({ onExit }) {
+  const list = Object.entries(PHOTOS);
+  return (
+    <div className="pic">
+      <button className="pic-back" onClick={onExit}>→ رجوع</button>
+      <h1 className="pic-title">مصادر الصور</h1>
+      <p className="pic-sub">الصور من ويكيميديا كومنز بتراخيص مفتوحة (CC0 / CC BY / CC BY-SA / ملكية عامة)، مصغّرة للعبة. الأشخاص يظهرون كإيموجي فقط.</p>
+      <div className="pic-card pic-credits" dir="ltr">
+        {list.map(([e, p]) => (
+          <div key={e} className="pic-credit">
+            <img src={PHOTO_BASE + p.f} alt="" loading="lazy" />
+            <span><a href={p.u} target="_blank" rel="noopener noreferrer">{p.t}</a><br /><small>{p.a || 'Unknown author'} · {p.l}</small></span>
+          </div>
         ))}
       </div>
     </div>

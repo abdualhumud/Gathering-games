@@ -61,3 +61,9 @@
 .pic-ranking { margin-top: 16px; gap: 0; }
 .pic-solved { color: var(--green); font-weight: 800; font-size: .85rem; }
 .rk-theme-pic { --rk-accent: #0e7490; --rk-ink: #fff; }
+
+.pic-foot { margin-top: 18px; }
+.pic-credits { gap: 6px; text-align: left; }
+.pic-credit { display: flex; gap: 10px; align-items: center; font-size: .8rem; border-top: 1px solid var(--border); padding-top: 6px; }
+.pic-credit img { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; }
+.pic-credit a { color: var(--accent); word-break: break-all; }
