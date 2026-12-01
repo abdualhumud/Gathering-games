@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-**ألعاب التجمعات** is an Arabic-language social party games platform. Three games are implemented, each with a local (offline, same-device) mode and an online room mode via WebSockets (server-authoritative, see «Online rooms»).
+**ألعاب التجمعات** is an Arabic-language social party games platform. Five games exist: three (اسبقهم, حروف, لوحة المال) have a local (offline, same-device) mode and an online room mode via WebSockets (server-authoritative, see «Online rooms»); two newer ones are local-only (see «Newer local games»).
 
 ---
 
@@ -415,3 +415,11 @@ Categories «اسمع اللهجة», «اسمع اللغة» and «لغة إن�
 (`QText`, used by every question screen) shows a 🔊 button that reads it with the browser's
 `speechSynthesis` — only when the device has a matching voice; text is always shown. Language comes from the
 answer (local) or the script (online, where answers are never sent). No audio files exist.
+
+## Newer local games (no server needed)
+
+- **صور وكلمات** (`/pictures`, `pages/PicturesPage.jsx`, data in `data/pictures.js`): emoji clue → rebuild the
+  word from letter tiles (Arabic/English/mixed, 6/10/15 rounds, 40 s, 2 hints, pass-the-device turns, easy→hard ramp).
+  Original design — no external images. Add puzzles to `AR`/`EN` arrays (one unambiguous answer per clue).
+- **الدخيل** (`/imposter`, `pages/ImposterPage.jsx`): pass-the-phone social deduction, 3–8 players, word sets in `SETS`.
+- Not yet online (a room engine would go in `server/games/` following `moneyboard.js`).
