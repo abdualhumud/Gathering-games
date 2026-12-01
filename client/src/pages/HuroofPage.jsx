@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { QText } from '../speech.jsx';
 import { useNavigate } from 'react-router-dom';
 import {
   arabicLetters, shuffle, pickFresh, markSeen,
@@ -313,7 +314,7 @@ function BuzzerOverlay({ teams, letter, question, onBuzz, timerRun, onTimeout, o
         <div className="letter-badge" style={{ background: 'var(--huroof-accent)' }}>{letter}</div>
         <div className="buzzer-badge">⚡ اضغط الجرس أولاً!</div>
         {question?.category && <div className="q-category">{question.category}</div>}
-        <p className="q-text">{question?.text}</p>
+        <QText q={question} className="q-text" />
         <Timer duration={BUZZER_TIME} running={timerRun} onEnd={onTimeout} key={question?.id ?? 'bz'} />
         <div className="buzzer-team-grid">
           {teams.map((t, i) => (
@@ -343,7 +344,7 @@ function AnswerOverlay({ question, letter, team, isSteal, selAns, onAnswer, time
           {letter}
         </div>
         <div className="q-hint">الإجابة تبدأ بحرف «{letter}»</div>
-        <p className="q-text">{question?.text}</p>
+        <QText q={question} className="q-text" />
         <Timer
           duration={isSteal ? STEAL_TIME : ANSWER_TIME}
           running={timerRun}

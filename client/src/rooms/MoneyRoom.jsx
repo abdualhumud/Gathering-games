@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { QText } from '../speech.jsx';
 import Timer from '../components/Timer';
 import {
   MoneyBoardHeader, MoneyScores, BoardGrid, ResultFlash, ModeratorPanel, GameOverScreen,
@@ -209,7 +210,7 @@ export default function MoneyRoom({ onExit }) {
 
       <div className="question-card card pop-in" key={q?.id}>
         {category && <p className="question-category-tag">{category} · <b>{s.points} ريال</b></p>}
-        <p className="question-text">{q?.text}</p>
+        <QText q={q} className="question-text" />
       </div>
 
       <div className="options-grid">

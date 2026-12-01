@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { QText } from '../speech.jsx';
 import Timer from '../components/Timer';
 import { HexGrid, ScoreBar, rgba, PATH_GOAL } from '../pages/HuroofPage';
 import { useRoom } from './useRoom';
@@ -163,7 +164,7 @@ export default function HuroofRoom({ onExit }) {
             <div className="letter-badge" style={{ background: 'var(--huroof-accent)' }}>{letter}</div>
             <div className="buzzer-badge">⚡ اضغط الجرس أولاً!</div>
             {q.category && <div className="q-category">{q.category}</div>}
-            <p className="q-text">{q.text}</p>
+            <QText q={q} className="q-text" />
             <Timer key={timerKey(s.timer)} {...tp} />
             <div className="buzzer-team-grid">
               {tv ? <p className="huroof-tv-wait">اضغطوا الجرس من جوالاتكم!</p> : (
@@ -188,7 +189,7 @@ export default function HuroofRoom({ onExit }) {
             </div>
             <div className="letter-badge" style={{ background: ans.color }}>{letter}</div>
             <div className="q-hint">الإجابة تبدأ بحرف «{letter}»</div>
-            <p className="q-text">{q.text}</p>
+            <QText q={q} className="q-text" />
             {s.phase === 'answering' && <Timer key={timerKey(s.timer)} {...tp} />}
             <div className="opts-grid">
               {q.options.map((opt, i) => {

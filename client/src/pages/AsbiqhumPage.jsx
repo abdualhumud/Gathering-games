@@ -1,4 +1,5 @@
 import { useState, useRef } from 'react';
+import { QText } from '../speech.jsx';
 import { useNavigate } from 'react-router-dom';
 import AsbiqhumRoom from '../rooms/AsbiqhumRoom';
 import { useCue } from '../sound';
@@ -263,7 +264,7 @@ export default function AsbiqhumPage() {
           </AsbiqHud>
 
           <div className="asbiq-qcard pop-in" key={local.qIndex}>
-            <p className="question-text">{q?.text}</p>
+            <QText q={q} className="question-text" />
           </div>
 
           {local.screen === 'question' && (

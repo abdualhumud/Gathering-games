@@ -19,7 +19,7 @@ for (const q of questions) {
 // near-duplicate questions (same normalised text)
 const seen = new Map();
 for (const q of questions) {
-  const k = norm(q.text).replace(/[^ء-يa-z0-9]/gi, '');
+  const k = norm(q.text).replace(/[^\p{L}\p{N}]/gu, '');
   if (seen.has(k)) warnings.push(`#${q.id} duplicates #${seen.get(k)}: ${q.text}`);
   else seen.set(k, q.id);
 }

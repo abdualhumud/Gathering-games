@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { QText } from '../speech.jsx';
 import { useNavigate } from 'react-router-dom';
 import MoneyRoom from '../rooms/MoneyRoom';
 import { useCue } from '../sound';
@@ -631,7 +632,7 @@ export default function MoneyBoardPage() {
 
           <div className="question-card card pop-in">
             {catName && <p className="question-category-tag">{catName} · <b>{local.activeCell ? local.board[local.activeCell.colIdx].cells[local.activeCell.rowIdx].points : ''} ريال</b></p>}
-            <p className="question-text">{local.currentQuestion?.text}</p>
+            <QText q={local.currentQuestion} className="question-text" />
           </div>
 
           {local.answerMode === 'host' ? (

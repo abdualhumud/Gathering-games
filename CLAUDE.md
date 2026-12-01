@@ -116,7 +116,7 @@ Every question object has this shape:
 - Options are **shuffled whenever a question is drawn** (`withShuffledOptions`) — the
   source files list the correct answer first, so never show `options` unshuffled.
 
-**Bank size:** 4,938 verified questions in 41 categories (target range 4,000–6,000).
+**Bank size:** 5,988 verified questions in 49 categories (target range 4,000–6,000).
 
 **Difficulty (reviewed by hand, 3 levels):** 1 سهل / 2 متوسط / 3 صعب — currently
 1,066 / 2,208 / 1,664, and every category has ≥ 8 questions at each level.
@@ -144,7 +144,7 @@ The client remembers recently seen question ids in `localStorage` (`gg-seen-ques
 and `pickFresh()` prefers unseen questions, so consecutive games don't repeat.
 
 MoneyBoard categories are **derived from the bank** (every category with ≥ 6 questions —
-currently 41) on both client and server, so they can't drift apart.
+currently 49) on both client and server, so they can't drift apart.
 
 ---
 
@@ -224,7 +224,7 @@ team-coloured top border and «الدور» tag; white question card with a navy
 options; super powers as soft round tokens. Amounts use Latin digits (`toLocaleString('en-US')`).
 
 **Gameplay:**
-- 2 teams, 6 categories chosen from 41 available (or 🎲 random)
+- 2 teams, 6 categories chosen from 49 available (or 🎲 random)
 - **Always 6 questions per category (36 total):** 2 × 200 (سهل), 2 × 400 (متوسط), 2 × 600 (صعب) —
   higher amount = harder question. Cells are ordered `[200,400,600,200,400,600]` on both client
   (`buildLocalBoard(cats)`) and server (`POINTS` in games/moneyboard.js); the board pairs
@@ -408,3 +408,10 @@ replay). Mute is per device (`gg-muted`), toggled by `<SoundToggle>` shown on ev
 7. **Huroof letter matching** — `letter` is computed from the answer by the normaliser (ignoring "ال"). Every letter must keep ≥ ~10 questions; rare letters live in `questions_huroof_letters.js`.
 
 8. **Super powers reset on each question** — `isDoubled`, `isTwoAnswers`, `isHafra`, `eliminatedOpts`, `friendTimer` must all be reset when `pickCell()` is called (not just when the answer resolves), so powers from a previous question don't carry over.
+
+## Listening questions (TTS)
+
+Categories «اسمع اللهجة», «اسمع اللغة» and «لغة إنجليزية» put the phrase in «…». `client/src/speech.jsx`
+(`QText`, used by every question screen) shows a 🔊 button that reads it with the browser's
+`speechSynthesis` — only when the device has a matching voice; text is always shown. Language comes from the
+answer (local) or the script (online, where answers are never sent). No audio files exist.

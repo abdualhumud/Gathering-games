@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { QText } from '../speech.jsx';
 import Timer from '../components/Timer';
 import {
   AsbiqLogo, AsbiqHud, AsbiqStrip, AsbiqVerdict, AsbiqPodium, OPT_KEYS, pcStyle,
@@ -111,7 +112,7 @@ export default function AsbiqhumRoom({ onExit }) {
       </AsbiqHud>
 
       <div className="asbiq-qcard pop-in" key={q?.id}>
-        <p className="question-text">{q?.text}</p>
+        <QText q={q} className="question-text" />
       </div>
 
       {s.phase === 'question' && (
