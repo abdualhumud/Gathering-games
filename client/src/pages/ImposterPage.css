@@ -1,0 +1,4 @@
+.imp-card { text-align: center; align-items: center; }
+.imp-word { font-size: 2.2rem; font-weight: 900; margin: 6px 0; }
+.imp-cat { color: var(--muted); font-weight: 700; }
+.imp-first { font-size: 1.1rem; }

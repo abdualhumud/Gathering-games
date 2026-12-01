@@ -40,6 +40,30 @@ function BoardArt() {
   return <svg viewBox="0 0 120 80" className="home-art" aria-hidden="true">{cells}</svg>;
 }
 
+function PicArt() {
+  return (
+    <svg viewBox="0 0 120 80" className="home-art" aria-hidden="true">
+      <rect x="14" y="8" width="44" height="40" rx="8" fill="currentColor" opacity="0.15" />
+      <circle cx="36" cy="28" r="10" fill="currentColor" />
+      {[0, 1, 2, 3].map(i => <rect key={i} x={20 + i * 22} y="56" width="18" height="18" rx="5" fill={i === 1 ? 'currentColor' : 'var(--surface3)'} />)}
+    </svg>
+  );
+}
+
+function SpyArt() {
+  return (
+    <svg viewBox="0 0 120 80" className="home-art" aria-hidden="true">
+      {[30, 60, 90].map((x, i) => (
+        <g key={x}>
+          <circle cx={x} cy="30" r="12" fill={i === 1 ? 'currentColor' : 'var(--surface3)'} />
+          <path d={`M${x - 16} 66a16 16 0 0 1 32 0z`} fill={i === 1 ? 'currentColor' : 'var(--surface3)'} />
+        </g>
+      ))}
+      <text x="60" y="36" textAnchor="middle" fontSize="16" fontWeight="900" fill="#fff" fontFamily="Tajawal">؟</text>
+    </svg>
+  );
+}
+
 const GAMES = [
   {
     path: '/asbiqhum', cls: 'g-asbiq', title: 'اسبقهم', art: <BuzzerArt />,
@@ -54,7 +78,17 @@ const GAMES = [
   {
     path: '/moneyboard', cls: 'g-money', title: 'لوحة المال', art: <BoardArt />,
     desc: 'ست فئات وستة وثلاثون سؤالاً من ٢٠٠ إلى ٦٠٠ ريال. كل ما زاد المبلغ صعب السؤال.',
-    meta: ['فريقان', '٤٬٩٠٠+ سؤال'],
+    meta: ['فريقان', '٦٬٠٠٠ سؤال تقريباً'],
+  },
+  {
+    path: '/pictures', cls: 'g-pic', title: 'صور وكلمات', art: <PicArt />,
+    desc: 'صورة بالإيموجي وحروف مبعثرة — رتّبها وطلّع الكلمة بالعربي أو الإنجليزي.',
+    meta: ['١–٦ لاعبين', 'على جهاز واحد'],
+  },
+  {
+    path: '/imposter', cls: 'g-spy', title: 'الدخيل', art: <SpyArt />,
+    desc: 'الكل يعرف الكلمة إلا واحد. ناقشوا وكشفوا الدخيل قبل ما يكشفكم.',
+    meta: ['٣–٨ لاعبين', 'جهاز واحد'],
   },
 ];
 
@@ -68,7 +102,7 @@ export default function Home() {
 
       <section className="home-hero">
         <h1>العب مع أهلك وربعك</h1>
-        <p>ثلاث ألعاب أسئلة جماعية بالعربي — على جهاز واحد، أو كل واحد من جواله.</p>
+        <p>ألعاب جماعية بالعربي — على جهاز واحد، أو كل واحد من جواله.</p>
       </section>
 
       <div className="games-grid">

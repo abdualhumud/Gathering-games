@@ -30,6 +30,8 @@
 .g-asbiq  { --c: #2f62e8; }
 .g-huroof { --c: #16a34a; }
 .g-money  { --c: #c58a12; }
+.g-pic    { --c: #0e7490; }
+.g-spy    { --c: #9333ea; }
 
 .game-card-art {
   display: grid; place-items: center;
