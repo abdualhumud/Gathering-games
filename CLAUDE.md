@@ -428,6 +428,11 @@ answer (local) or the script (online, where answers are never sent). No audio fi
   typed/tiles guesses, per-player hints −20, speed points + first-solver bonus, round ends when all solved),
   «جماعي» (pass the device), «بنك صوري» (own puzzles incl. photos — FileReader → canvas ≤ 320 px JPEG data: URL in
   `gg-pic-bank`; local only, never sent to the server; CSP allows `data:` images, not `blob:`).
+  **Photos:** `client/src/data/photos.json` maps an emoji → `public/pics/<id>.webp` (300 px, from Wikimedia Commons, CC0/
+  CC BY/CC BY-SA/PD) + title/author/licence/source shown on «مصادر الصور». Puzzles keep emoji in the data; `<Pic>` swaps in
+  the photo (toggle «صور حقيقية / إيموجي», `gg-pic-style`). **Owner rule: no photos of women — people (and body parts) are
+  always emoji only.** Every photo was checked by eye; photos with any person were rejected. Add a photo only after the
+  same check, and keep its attribution.
 - **الدخيل** (`/imposter`, `pages/ImposterPage.jsx`): pass-the-phone social deduction, 3–8 players, word sets in `SETS`.
 - **المزاد** (`/auction`, `pages/AuctionPage.jsx`, data `data/auction.js`): modelled on almzad.co's rules — «اذكر أكبر عدد من…»;
   2 teams pick a cell (6 categories × 6 cells: 2×200/400/600), bid «أقدر N» alternately, one withdraws → the other must name N
