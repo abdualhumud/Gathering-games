@@ -116,10 +116,17 @@ Every question object has this shape:
 - Options are **shuffled whenever a question is drawn** (`withShuffledOptions`) — the
   source files list the correct answer first, so never show `options` unshuffled.
 
-**Bank size:** 6,030 verified questions in 50 categories (target range 4,000–6,000).
+**Bank size:** 8,349 text questions in 80 categories + the «صور وكلمات» category (276 picture puzzles turned into
+multiple-choice questions by `pictureQuestions()` in server/questions.js: `pics` field, ids 300000+, `letter: null` so Huroof
+skips them; `QText` renders `pics` via `components/PicRow.jsx`, and `publicQuestion` forwards `pics` online).
+Files 45–49 (Dec 2026) added 30 categories inspired by asbghm.com's list: الحرمين الشريفين، المناطق (الجنوبية/الشرقية/
+الغربية/الوسطى/شمال المملكة)، الدوري السعودي/الإنجليزي، كأس العالم، المنتخب السعودي، مسيرة لاعب، بطولات قارية، سبيستون،
+مارفل ودي سي، ألعاب فيديو، قصة فيلم، اسم الشخصية، دراما خليجية، كلمات معكوسة، ما هي الدولة؟، لون العلم، ركّز شوي، عالم الشعر،
+رموز وطنية، عالم الطيران، طب عام، طب الأسنان، سوبرماركت، كرة السلة، رياضات قتالية. Keep each bank file < 1000 lines
+(loader ids are 200000 + fileIndex × 1000).
 
 **Difficulty (reviewed by hand, 3 levels):** 1 سهل / 2 متوسط / 3 صعب — currently
-1,066 / 2,208 / 1,664, and every category has ≥ 8 questions at each level.
+2,239 / 3,718 / 2,668 (incl. pictures), and every category has ≥ 8 questions at each level.
 Bank files carry the digit on each line; the original `questions_*.js` files get theirs from
 `server/difficulty.js` (EASY / HARD sets, default 2, plus `REVIEW_EXCLUDED` ids dropped in the
 review). When adding questions, rate honestly: 1 = most people know it, 3 = specialist/trivia buff.
@@ -144,7 +151,7 @@ The client remembers recently seen question ids in `localStorage` (`gg-seen-ques
 and `pickFresh()` prefers unseen questions, so consecutive games don't repeat.
 
 MoneyBoard categories are **derived from the bank** (every category with ≥ 6 questions —
-currently 50) on both client and server, so they can't drift apart.
+currently 81) on both client and server, so they can't drift apart.
 
 ---
 
@@ -434,7 +441,8 @@ answer (local) or the script (online, where answers are never sent). No audio fi
   always emoji only.** Every photo was checked by eye; photos with any person were rejected. Add a photo only after the
   same check, and keep its attribution.
 - **الدخيل** (`/imposter`, `pages/ImposterPage.jsx`): pass-the-phone social deduction, 3–8 players, word sets in `SETS`.
-- **المزاد** (`/auction`, `pages/AuctionPage.jsx`, data `data/auction.js`): modelled on almzad.co's rules — «اذكر أكبر عدد من…»;
+- **المزاد** (`/auction`, `pages/AuctionPage.jsx`, data `data/auction.js`, accent wine `#7a1f3d` + gold, bid paddles + SVG gavel;
+  bidding +1/+2/+5/undo/optional bid timer, judge counts correct items → auto success/failure, stats at the end): modelled on almzad.co's rules — «اذكر أكبر عدد من…»;
   2 teams pick a cell (6 categories × 6 cells: 2×200/400/600), bid «أقدر N» alternately, one withdraws → the other must name N
   items before the timer; judge taps ✅/❌ (reference answers behind a button). Success → points to the bidder, failure → to the
   opponent. Powers (once per team): 2×, −2 (fewer needed), 🏴‍☠️ steal the auction, 🔒 lock the auction. Add lists to `RAW`.

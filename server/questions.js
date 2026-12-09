@@ -426,10 +426,10 @@ function pictureQuestions() {
       .sort((x, y) => x.score - y.score);
     const opts = [];
     for (const { a } of pool) { if (opts.length === 3) break; if (!opts.some(x => x.replace(/^ال/, '') === a.replace(/^ال/, ''))) opts.push(a); }
-    const what = p.pics.length > 1 ? 'العبارة' : 'الكلمة';
+    const en = p.lang === 'en' ? ' (بالإنجليزية)' : '';
     return {
       id: PIC_ID_BASE[pre] + Number(n),
-      text: `ما ${what} التي تكوّنها الصور${p.lang === 'en' ? ' (بالإنجليزية)' : ''}؟`,
+      text: p.pics.length > 1 ? `ما الكلمة أو العبارة التي تكوّنها الصور${en}؟` : `ما الكلمة التي تدل عليها الصورة${en}؟`,
       pics: p.pics,
       answer: p.answer,
       options: [p.answer, ...opts],
