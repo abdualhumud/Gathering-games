@@ -19,6 +19,7 @@ for (const q of questions) {
 // near-duplicate questions (same normalised text)
 const seen = new Map();
 for (const q of questions) {
+  if (q.pics) continue; // picture questions share one text; the pictures differ
   const k = norm(q.text).replace(/[^\p{L}\p{N}]/gu, '');
   if (seen.has(k)) warnings.push(`#${q.id} duplicates #${seen.get(k)}: ${q.text}`);
   else seen.set(k, q.id);

@@ -1,0 +1,8 @@
+.pic-clue { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; line-height: 1.15; }
+.pic-clue-wrap { display: inline-flex; align-items: center; gap: 6px; }
+.pic-img { display: grid; place-items: center; overflow: hidden; width: clamp(76px, 22vw, 110px); aspect-ratio: 1; font-size: clamp(2.8rem, 12vw, 4.6rem); background: var(--surface2); border: 1px solid var(--border); border-radius: 18px; }
+.pic-img img { width: 100%; height: 100%; object-fit: cover; border-radius: 16px; }
+.pic-plus { font-size: 1.6rem; font-weight: 900; color: var(--muted); }
+.pic-clue.big .pic-img { width: clamp(110px, 18vw, 220px); font-size: clamp(4rem, 9vw, 8rem); }
+.q-pics { margin: 6px 0 4px; }
+.q-pics .pic-img { background: #fff; }

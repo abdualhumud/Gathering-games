@@ -2,6 +2,7 @@
 // Uses the browser's built-in speechSynthesis — voices differ per device, so the
 // button only appears when a matching voice exists, and the text is always shown.
 import { useEffect, useRef, useState } from 'react';
+import { PicRow } from './components/PicRow';
 import { isMuted } from './sound';
 
 const LANG = {
@@ -126,6 +127,7 @@ export function QText({ q, className }) {
   return (
     <>
       <p className={className}>{q?.text}</p>
+      {Array.isArray(q?.pics) && q.pics.length > 0 && <div className="q-pics"><PicRow pics={q.pics} /></div>}
       {clip && <ClipPlayer key={clip} url={clip} />}
       {s && ready && (
         <button type="button" className="speak-btn" onClick={() => speak(s.text, s.lang)} aria-label="استمع">

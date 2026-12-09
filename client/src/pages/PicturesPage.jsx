@@ -4,6 +4,8 @@ import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PICTURES, isCorrect, makeTiles, letters, shuffle } from '../data/pictures';
 import PHOTOS from '../data/photos.json';
+import { PicRow, PHOTO_BASE, photosOn } from '../components/PicRow';
+export { PicRow };
 import { play } from '../sound';
 import Timer from '../components/Timer';
 import PicturesRoom from '../rooms/PicturesRoom';
@@ -31,30 +33,6 @@ function pickPuzzles(source, lang, n) {
     out.push(byLevel[order.find(i => byLevel[i].length)].pop());
   }
   return out;
-}
-
-// ── Pictures row: each picture is a separate card ──
-export function PicRow({ pics, big }) {
-  return (
-    <div className={`pic-clue ${big ? 'big' : ''}`} aria-label="الصور">
-      {pics.map((c, i) => (
-        <span key={i} className="pic-clue-wrap">
-          <span className="pic-img"><Pic c={c} /></span>
-          {i < pics.length - 1 && <span className="pic-plus">+</span>}
-        </span>
-      ))}
-    </div>
-  );
-}
-
-// Emoji → openly-licensed photo (data/photos.json, files in public/pics). People are never shown as photos.
-const PHOTO_BASE = `${import.meta.env.BASE_URL}`;
-const photosOn = () => { try { return localStorage.getItem('gg-pic-style') !== 'emoji'; } catch { return true; } };
-function Pic({ c }) {
-  if (typeof c === 'string' && c.startsWith('data:image/')) return <img src={c} alt="" />;
-  const ph = PHOTOS[c];
-  if (ph && photosOn()) return <img src={PHOTO_BASE + ph.f} alt="" loading="lazy" />;
-  return c;
 }
 
 export function LangTag({ lang }) {

@@ -408,7 +408,39 @@ function normalize(list) {
   return out;
 }
 
-const questions = normalize(rawQuestions);
+// «صور وكلمات» as a question category (MoneyBoard etc.): each picture puzzle becomes a
+// multiple-choice question with `pics`; distractors = answers of other puzzles of the same
+// language and similar length (deterministic, so client and server banks agree).
+const PIC_CATEGORY = 'صور وكلمات';
+const PIC_ID_BASE = { am: 300000, em: 302000, a: 304000, e: 306000 };
+function pictureQuestions() {
+  const { PICTURES } = require('./pictures');
+  const words = a => a.trim().split(/\s+/).length;
+  const hash = str => { let h = 7; for (const ch of str) h = (h * 31 + ch.codePointAt(0)) >>> 0; return h; };
+  return PICTURES.map(p => {
+    const [, pre, n] = String(p.id).match(/^([a-z]+)(\d+)$/) || [];
+    if (!(pre in PIC_ID_BASE)) return null;
+    const pool = PICTURES
+      .filter(o => o.lang === p.lang && o.answer !== p.answer)
+      .map(o => ({ a: o.answer, score: Math.abs(words(o.answer) - words(p.answer)) * 10 + Math.abs(o.answer.length - p.answer.length) + (hash(o.answer + p.answer) % 7) }))
+      .sort((x, y) => x.score - y.score);
+    const opts = [];
+    for (const { a } of pool) { if (opts.length === 3) break; if (!opts.some(x => x.replace(/^ال/, '') === a.replace(/^ال/, ''))) opts.push(a); }
+    const what = p.pics.length > 1 ? 'العبارة' : 'الكلمة';
+    return {
+      id: PIC_ID_BASE[pre] + Number(n),
+      text: `ما ${what} التي تكوّنها الصور${p.lang === 'en' ? ' (بالإنجليزية)' : ''}؟`,
+      pics: p.pics,
+      answer: p.answer,
+      options: [p.answer, ...opts],
+      category: PIC_CATEGORY,
+      letter: null,
+      difficulty: p.level,
+    };
+  }).filter(Boolean);
+}
+
+const questions = [...normalize(rawQuestions), ...pictureQuestions()];
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 function shuffle(arr) {

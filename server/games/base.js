@@ -63,6 +63,6 @@ class BaseGame {
 const isIndex = (v, len) => Number.isInteger(v) && v >= 0 && v < len;
 
 /** Public copy of a question — never includes the answer. */
-const publicQuestion = q => q && ({ id: q.id, text: q.text, category: q.category, options: q.options, letter: q.letter, difficulty: q.difficulty });
+const publicQuestion = q => q && ({ id: q.id, text: q.text, category: q.category, options: q.options, letter: q.letter, difficulty: q.difficulty, ...(q.pics ? { pics: q.pics } : {}) });
 
 module.exports = { SCALE, BaseGame, isIndex, publicQuestion };
