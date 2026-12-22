@@ -33,6 +33,12 @@
   --blue-dim:   rgba(47,98,232,0.10);
   --gold:       #c58a12;
   --gold-dim:   rgba(197,138,18,0.12);
+  /* Text-on-light versions of the colours above (WCAG AA ≥ 4.5:1 on white/paper).
+     Use these for coloured TEXT and for fills that carry small white text. */
+  --green-ink:  #15803d;
+  --orange-ink: #c2410c;
+  --gold-ink:   #96600f;
+  --blue-ink:   #2f62e8;
 
   --shadow-sm:  0 1px 2px rgba(24,24,27,0.05);
   --shadow:     0 1px 2px rgba(24,24,27,0.04), 0 8px 24px rgba(24,24,27,0.06);
@@ -80,9 +86,9 @@ input { font-family: 'Tajawal', sans-serif; direction: rtl; }
 .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
 .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); }
 .btn-secondary:hover:not(:disabled) { background: var(--surface2); }
-.btn-green  { background: var(--green);  color: #fff; }
-.btn-orange { background: var(--orange); color: #fff; }
-.btn-gold   { background: var(--gold);   color: #fff; }
+.btn-green  { background: var(--green-ink);  color: #fff; }
+.btn-orange { background: var(--orange-ink); color: #fff; }
+.btn-gold   { background: var(--gold-ink);   color: #fff; }
 .btn-green:hover:not(:disabled), .btn-orange:hover:not(:disabled), .btn-gold:hover:not(:disabled) { filter: brightness(1.06); }
 
 /* ── Card ───────────────────────────────────────────────────────────────── */
@@ -107,7 +113,7 @@ input { font-family: 'Tajawal', sans-serif; direction: rtl; }
   text-align: right;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
-.input-field::placeholder { color: var(--faint); font-weight: 500; }
+.input-field::placeholder { color: #8a8690; font-weight: 500; }
 .input-field:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
 
 .divider { color: var(--muted); font-size: 0.85rem; text-align: center; }
@@ -127,6 +133,7 @@ input { font-family: 'Tajawal', sans-serif; direction: rtl; }
 
 .back-btn {
   position: absolute;
+  min-height: 40px;
   top: 18px;
   right: 18px;
   background: var(--surface);
@@ -189,7 +196,7 @@ input { font-family: 'Tajawal', sans-serif; direction: rtl; }
 }
 .option-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-dim); }
 .option-btn.answered { border-color: var(--accent); background: var(--accent-dim); }
-.option-btn.correct  { border-color: var(--green); background: var(--green-dim); color: var(--green); }
+.option-btn.correct  { border-color: var(--green); background: var(--green-dim); color: var(--green-ink); }
 .option-btn.wrong    { border-color: var(--red);   background: var(--red-dim);   color: var(--red); }
 
 /* ── Shared gameover ────────────────────────────────────────────────────── */

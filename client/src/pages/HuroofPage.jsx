@@ -7,7 +7,7 @@ import {
 } from '../questions';
 import Timer from '../components/Timer';
 import HUROOF_THEMES, {
-  getSavedTheme, saveTheme, buildCustomTheme, applyThemeCSS,
+  getSavedTheme, saveTheme, buildCustomTheme, applyThemeCSS, ink, fill,
 } from '../data/huroof-themes';
 import HuroofRoom from '../rooms/HuroofRoom';
 import { useCue } from '../sound';
@@ -135,7 +135,7 @@ function SetupScreen({ onStart, onOnline, navigate }) {
 
   return (
     <div className="page huroof-setup">
-      <button className="back-btn" onClick={() => navigate('/')}>← العودة</button>
+      <button className="back-btn" onClick={() => navigate('/')}>→ العودة</button>
       <div className="setup-card card pop-in">
         <div className="setup-icon">⬡</div>
         <h1>لعبة الحروف</h1>
@@ -162,9 +162,9 @@ function SetupScreen({ onStart, onOnline, navigate }) {
             <button className={`size-btn ${pathMode ? 'selected' : ''}`}
               disabled={numTeams !== 2}
               title={numTeams !== 2 ? 'متاح لفريقين فقط' : ''}
-              onClick={() => setWinMode('path')}>🛤 توصيل مسار</button>
+              onClick={() => setWinMode('path')}>توصيل مسار</button>
             <button className={`size-btn ${!pathMode ? 'selected' : ''}`}
-              onClick={() => setWinMode('majority')}>🔢 أكثر خلايا</button>
+              onClick={() => setWinMode('majority')}>أكثر خلايا</button>
           </div>
         </div>
         <p className="win-mode-hint">
@@ -184,7 +184,7 @@ function SetupScreen({ onStart, onOnline, navigate }) {
                 value={names[i]}
                 onChange={e => { const n=[...names]; n[i]=e.target.value; setNames(n); }}
                 maxLength={20} placeholder={`الفريق ${i+1}`} />
-              {pathMode && <span className="team-goal" style={{ color: colors[i] }}>{PATH_GOAL[i]}</span>}
+              {pathMode && <span className="team-goal" style={{ color: ink(colors[i]) }}>{PATH_GOAL[i]}</span>}
             </div>
           ))}
         </div>
@@ -219,10 +219,10 @@ function SetupScreen({ onStart, onOnline, navigate }) {
         </div>
 
         <button className="btn-green start-game-btn" onClick={start}>
-          ابدأ اللعبة ⬡
+          ابدأ اللعبة
         </button>
         <button className="btn-secondary huroof-online-btn" onClick={onOnline}>
-          🌐 غرفة أونلاين <small>فريقان، كل لاعب يضغط الجرس من جواله</small>
+          غرفة أونلاين <small>فريقان، كل لاعب يضغط الجرس من جواله</small>
         </button>
       </div>
     </div>
@@ -266,7 +266,7 @@ export function HexGrid({ grid, teams, activeIdx, selectableIdxs, onSelect, phas
                       pathSet.has(hex.index) ? 'hex-win-path' : '',
                     ].filter(Boolean).join(' ')}
                     style={ownerTeam ? {
-                      '--cell-color':     ownerTeam.color,
+                      '--cell-color':     fill(ownerTeam.color),
                       '--cell-color-dim': rgba(ownerTeam.color, 0.18),
                     } : {}}
                     onClick={() => canClick && onSelect(hex.index)}
@@ -291,7 +291,7 @@ export function ScoreBar({ teams, counts, controlIdx, pathMode }) {
       {teams.map((t, i) => (
         <div key={i} className={`score-item ${controlIdx === i ? 'score-active' : ''}`}
           style={{
-            '--sc':       t.color,
+            '--sc':       ink(t.color),
             '--sc-dim':   rgba(t.color, 0.14),
             '--sc-border':rgba(t.color, 0.35),
             '--sc-glow':  rgba(t.color, 0.4),
@@ -311,8 +311,8 @@ function BuzzerOverlay({ teams, letter, question, onBuzz, timerRun, onTimeout, o
   return (
     <div className="buzzer-overlay">
       <div className="buzzer-card">
-        <div className="letter-badge" style={{ background: 'var(--huroof-accent)' }}>{letter}</div>
-        <div className="buzzer-badge">⚡ اضغط الجرس أولاً!</div>
+        <div className="letter-badge" style={{ background: 'var(--huroof-accent-fill)' }}>{letter}</div>
+        <div className="buzzer-badge">اضغط الجرس أولاً!</div>
         {question?.category && <div className="q-category">{question.category}</div>}
         <QText q={question} className="q-text" />
         <Timer duration={BUZZER_TIME} running={timerRun} onEnd={onTimeout} key={question?.id ?? 'bz'} />
@@ -320,13 +320,13 @@ function BuzzerOverlay({ teams, letter, question, onBuzz, timerRun, onTimeout, o
           {teams.map((t, i) => (
             <button key={i}
               className="buzzer-btn"
-              style={{ '--bt': t.color, '--bt-dim': rgba(t.color, 0.2), '--bt-glow': rgba(t.color, 0.45) }}
+              style={{ '--bt': fill(t.color), '--bt-dim': rgba(t.color, 0.2), '--bt-glow': rgba(t.color, 0.45) }}
               onClick={() => onBuzz(i)}>
               {t.name}
             </button>
           ))}
         </div>
-        <button className="skip-q-btn" onClick={onSkip}>🔄 سؤال آخر لنفس الحرف</button>
+        <button className="skip-q-btn" onClick={onSkip}>سؤال آخر لنفس الحرف</button>
       </div>
     </div>
   );
@@ -338,9 +338,9 @@ function AnswerOverlay({ question, letter, team, isSteal, selAns, onAnswer, time
   return (
     <div className="buzzer-overlay">
       <div className="buzzer-card">
-        {isSteal && <div className="steal-pill">⚡ فرصة السرقة</div>}
-        <div className="buzzer-badge" style={{ color: team?.color }}>{team?.name}</div>
-        <div className="letter-badge" style={{ background: team?.color || 'var(--huroof-accent)' }}>
+        {isSteal && <div className="steal-pill">فرصة السرقة</div>}
+        <div className="buzzer-badge" style={{ color: ink(team?.color) }}>{team?.name}</div>
+        <div className="letter-badge" style={{ background: team?.color ? fill(team.color) : 'var(--huroof-accent-fill)' }}>
           {letter}
         </div>
         <div className="q-hint">الإجابة تبدأ بحرف «{letter}»</div>
@@ -375,10 +375,10 @@ function ResultFlash({ result }) {
   if (!result) return null;
   const cls = result.correct ? 'flash-correct' : 'flash-wrong';
   let text;
-  if (result.correct)      text = `✅ ${result.teamName} — إجابة صحيحة!`;
-  else if (result.noBuzz)  text = `⏱ لم يضغط أحد — الإجابة: ${result.answer}`;
-  else if (result.timeout) text = `⏰ انتهى الوقت — الصواب: ${result.answer}`;
-  else                     text = `❌ خطأ — الصواب: ${result.answer}`;
+  if (result.correct)      text = `✓ ${result.teamName} — إجابة صحيحة!`;
+  else if (result.noBuzz)  text = `لم يضغط أحد — الإجابة: ${result.answer}`;
+  else if (result.timeout) text = `انتهى الوقت — الصواب: ${result.answer}`;
+  else                     text = `✕ خطأ — الصواب: ${result.answer}`;
   return <div className={`result-flash ${cls} pop-in`}>{text}</div>;
 }
 
@@ -558,7 +558,7 @@ function GameOver({ teams, grid, counts, winInfo, pathMode, onBack, onHome }) {
     <div className="page asbiq-gameover huroof-over">
       <div className="gameover-hero pop-in">
         <div className="gameover-trophy">🏆</div>
-        <h1 className="winner-text" style={{ color: winInfo?.tie ? 'var(--gold)' : winner?.color }}>{title}</h1>
+        <h1 className="winner-text" style={{ color: winInfo?.tie ? 'var(--gold-ink)' : ink(winner?.color) }}>{title}</h1>
       </div>
       <div className="final-grid-wrap">
         <HexGrid
@@ -571,7 +571,7 @@ function GameOver({ teams, grid, counts, winInfo, pathMode, onBack, onHome }) {
       <div className="score-bar" style={{ marginTop: 14 }}>
         {teams.map((t, i) => (
           <div key={i} className="score-item"
-            style={{ '--sc': t.color, '--sc-dim': rgba(t.color,0.15), '--sc-border': rgba(t.color,0.35) }}>
+            style={{ '--sc': ink(t.color), '--sc-dim': rgba(t.color,0.15), '--sc-border': rgba(t.color,0.35) }}>
             <span className="score-dot" style={{ background: t.color }} />
             {t.name} — <strong>{counts[i]} خلية</strong>
           </div>
@@ -602,17 +602,17 @@ function GameScreen({ teams, pathMode, onBack, onHome }) {
   const letter      = g.grid[g.activeIdx]?.letter;
 
   const phaseLabel = {
-    pre:           `🔍 استعدوا... حرف «${letter ?? ''}»`,
-    buzzing:       '⚡ اضغط الجرس!',
-    answering:     answerTeam ? (g.isSteal ? `⚡ سرقة — ${answerTeam.name}` : `🎯 ${answerTeam.name} يجيب`) : '',
-    result:        '📋 النتيجة',
-    'path-select': ctrlTeam ? `🗺 ${ctrlTeam.name} — اختر الحرف التالي` : '🗺 اختاروا الحرف التالي',
+    pre:           `استعدوا… حرف «${letter ?? ''}»`,
+    buzzing:       'اضغط الجرس!',
+    answering:     answerTeam ? (g.isSteal ? `سرقة — ${answerTeam.name}` : `${answerTeam.name} يجيب`) : '',
+    result:        'النتيجة',
+    'path-select': ctrlTeam ? `${ctrlTeam.name} — اختر الحرف التالي` : 'اختاروا الحرف التالي',
   }[g.phase] || '';
 
   return (
     <div className="huroof-game-page">
       <div className="huroof-header">
-        <button className="back-btn-inline" onClick={onBack}>← العودة</button>
+        <button className="back-btn-inline" onClick={onBack}>→ العودة</button>
         <div className="huroof-phase-label">{phaseLabel}</div>
       </div>
 
@@ -621,10 +621,10 @@ function GameScreen({ teams, pathMode, onBack, onHome }) {
       {g.phase === 'path-select' && (
         <div className="path-select-hint" style={ctrlTeam ? {
           borderColor: rgba(ctrlTeam.color, 0.5),
-          color: ctrlTeam.color,
+          color: ink(ctrlTeam.color),
           background: rgba(ctrlTeam.color, 0.08),
         } : {}}>
-          🗺 {ctrlTeam ? ctrlTeam.name : 'أي فريق'} — اضغط على أي حرف لم يُؤخذ بعد
+          {ctrlTeam ? ctrlTeam.name : 'أي فريق'} — اضغط على أي حرف لم يُؤخذ بعد
         </div>
       )}
 
@@ -643,7 +643,7 @@ function GameScreen({ teams, pathMode, onBack, onHome }) {
       <div className="teams-legend">
         {teams.map((t, i) => (
           <div key={i} className="legend-item"
-            style={{ color: t.color, borderColor: rgba(t.color, 0.4), background: rgba(t.color, 0.07) }}>
+            style={{ color: ink(t.color), borderColor: rgba(t.color, 0.4), background: rgba(t.color, 0.07) }}>
             <span className="score-dot" style={{ background: t.color }} />
             {t.name}: {g.counts[i]} خلية {pathMode && `· ${PATH_GOAL[i]}`}
           </div>

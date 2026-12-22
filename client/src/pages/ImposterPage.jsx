@@ -28,7 +28,7 @@ export default function ImposterPage() {
 
   if (!g) {
     return (
-      <div className="pic">
+      <div className="pic imp">
         <button className="pic-back" onClick={() => navigate('/')}>→ الرئيسية</button>
         <h1 className="pic-title">الدخيل</h1>
         <p className="pic-sub">الكل يعرف الكلمة إلا واحد. ناقشوا بذكاء — بدون ما تقولون الكلمة — وكشفوا الدخيل!</p>
@@ -59,7 +59,7 @@ export default function ImposterPage() {
   if (g.step < n) {
     const me = g.step;
     return (
-      <div className="pic">
+      <div className="pic imp">
         <h1 className="pic-title">مرّروا الجوال</h1>
         <div className="pic-card imp-card" style={{ borderTop: `6px solid ${COLORS[me]}` }}>
           <h2>{g.players[me]}</h2>
@@ -82,7 +82,7 @@ export default function ImposterPage() {
   }
 
   return (
-    <div className="pic">
+    <div className="pic imp">
       <h1 className="pic-title">{g.end ? 'الكشف' : 'ناقشوا!'}</h1>
       <div className="pic-card imp-card">
         {!g.end ? (

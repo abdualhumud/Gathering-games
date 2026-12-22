@@ -9,12 +9,14 @@ const { server, rooms } = require('../server/index.js');
 const { questions } = require('../server/questions.js');
 
 const byText = new Map(questions.map(q => [q.text, q]));
+const byId = new Map(questions.map(q => [q.id, q]));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function client(url) {
   const s = connect(url, { transports: ['websocket'], forceNew: true });
   s.state = null;
-  s.on('room:state', st => { s.state = st; });
+  s.history = [];
+  s.on('room:state', st => { s.state = st; s.history.push(st); });
   s.req = (evt, data) => new Promise(res => s.emit(evt, data, res));
   s.act = (type, data = {}) => s.req('room:action', { type, ...data });
   s.until = async (pred, ms = 8000) => {
@@ -24,7 +26,8 @@ function client(url) {
   };
   return s;
 }
-const answerIndex = q => q.options.indexOf(byText.get(q.text).answer);
+// by id: picture questions share the same text
+const answerIndex = q => q.options.indexOf((byId.get(q.id) || byText.get(q.text)).answer);
 
 async function testAsbiqhum(url) {
   const a = client(url), b = client(url), c = client(url);
@@ -146,8 +149,14 @@ async function testHuroof(url) {
       await b.act('buzz');
       await b.until(s => s.phase === 'answering');
       const right = answerIndex(b.state.question);
+      a.history = [];
       await b.act('answer', { index: (right + 1) % 4 });
       await a.until(s => s.phase === 'answering' && s.isSteal && s.answering === 0);
+      const answerText = byId.get(a.state.question.id).answer;
+      const gap = a.history.filter(s => s.phase === 'result');
+      assert(gap.length && gap.every(s => s.result.stealNext && !('answer' in s.result) && !('answer' in s.question)),
+        'answer hidden while the other team can still steal');
+      assert(!a.history.some(s => JSON.stringify(s.result || {}).includes(answerText)), 'no answer text before the steal');
       await a.act('answer', { index: right });
     } else {
       await a.act('buzz');
@@ -223,6 +232,23 @@ async function testRobustness(url) {
   assert(rj.ok && rj.playerId === jr.playerId, 'same seat');
   await b2.until(s => s.phase === 'question' || s.phase === 'buzzed' || s.phase === 'result');
   assert.strictEqual((await b2.req('room:rejoin', { game: 'asbiqhum', code: cr.code, token: 'forged' })).ok, false);
+  assert.strictEqual((await b2.req('room:rejoin', { game: 'asbiqhum', code: cr.code, token: jr.token.slice(0, -1) })).ok, false, 'near-miss token');
+  assert.strictEqual((await b2.req('room:rejoin', { game: 'asbiqhum', code: cr.code, token: 'x'.repeat(5000) })).ok, false, 'huge token');
+  assert.strictEqual((await b2.req('room:rejoin', { game: 'asbiqhum', code: { toUpperCase: 1 }, token: [] })).ok, false, 'bad types');
+  assert.strictEqual((await b2.act('__proto__', { constructor: { prototype: { polluted: 1 } } })).ok, false, 'unknown action');
+  assert.strictEqual(({}).polluted, undefined, 'no prototype pollution');
+  { // a socket that re-joins a seat in another room leaves its current seat (no ghost "connected" seat)
+    const x = client(url), y = client(url), z = client(url);
+    const roomA = await x.req('room:create', { game: 'pictures', name: 'زائر' });
+    assert((await y.req('room:join', { game: 'pictures', code: roomA.code, name: 'ضيف' })).ok);
+    const roomB = await z.req('room:create', { game: 'pictures', name: 'آخر' });
+    z.disconnect();
+    assert((await x.req('room:rejoin', { game: 'pictures', code: roomB.code, token: roomB.token })).ok);
+    const a = rooms.get(roomA.code);
+    assert(!a.players.has(roomA.playerId) || !a.players.get(roomA.playerId).connected, 'old seat released');
+    assert.strictEqual(rooms.ofSocket(x.id).room.code, roomB.code);
+    x.close(); y.close();
+  }
   // bad indices
   await b2.act('buzz');
   assert.strictEqual((await b2.act('answer', { index: 99 })).ok, false);
@@ -257,6 +283,7 @@ async function testDisplayAndCaptain(url) {
   await a1.req('room:join', { game: 'money', code: r.code, name: 'أحمد', team: 'A' });
   await a2.req('room:join', { game: 'money', code: r.code, name: 'علي', team: 'A' });
   await b1.req('room:join', { game: 'money', code: r.code, name: 'منى', team: 'B' });
+  assert.strictEqual((await h.act('team', { team: 'A' })).ok, false, 'display cannot join a team');
   await h.act('settings', { random: true, answerBy: 'captain' });
   await h.until(s => s.players.length === 4 && s.answerBy === 'captain');
   const id = n => h.state.players.find(p => p.name === n).id;
@@ -288,23 +315,40 @@ async function testSecurity(url) {
   assert.strictEqual(res.headers.get('x-content-type-options'), 'nosniff');
   assert.strictEqual(res.headers.get('x-frame-options'), 'SAMEORIGIN');
   assert(!res.headers.get('x-powered-by'), 'no x-powered-by');
+  assert(/frame-ancestors 'self'/.test(res.headers.get('content-security-policy') || ''), 'CSP header');
+  assert(/script-src 'self'(;|$)/.test(res.headers.get('content-security-policy') || ''), 'CSP: scripts from self only');
+  for (const bad of ['/%', '/Gathering-games/%E0%A4%A', '/nope/../../etc/passwd', '/Gathering-games/..%2f..%2fpackage.json']) {
+    const r404 = await fetch(url + bad);
+    const body = await r404.text();
+    assert(!/at .*\.js:\d+|node_modules|"dependencies"/.test(body), 'no stack trace / file leak for ' + bad);
+  }
   // names: invisible / direction-override characters are stripped
   const a = client(url);
   const r = await a.req('room:create', { game: 'asbiqhum', name: '\u202Eسارة\u200B<b>' });
   assert(r.ok);
   await a.until(s => s.players.length === 1);
   assert.strictEqual(a.state.players[0].name, 'سارةb', 'cleaned name');
+  assert.strictEqual((await a.req('room:create', { game: 'asbiqhum', name: '\u3164\u200B\u061C' })).ok, false, 'invisible-only name refused');
   // room-creation flood from one address is cut off
   let refused = false;
   for (let i = 0; i < 40 && !refused; i++) refused = !(await a.req('room:create', { game: 'asbiqhum', name: 'x' })).ok;
   assert(refused, 'room creation is rate limited per address');
+  // guessing room codes is cut off after a few misses per minute
+  let codeLimited = false;
+  for (let i = 0; i < 40 && !codeLimited; i++) {
+    const g = await a.req('room:join', { game: 'asbiqhum', code: 'QQQQ' + 'ABCDEFGHJK'[i % 10], name: 'x' });
+    codeLimited = !!g.limited;
+  }
+  assert(codeLimited, 'room-code guessing is rate limited per address');
   a.close();
   // connection flood from one address is cut off
-  const many = Array.from({ length: 45 }, () => connect(url, { transports: ['websocket'], forceNew: true, reconnection: false }));
+  // (a forged X-Forwarded-For per socket must not bypass it)
+  const many = Array.from({ length: 45 }, (_, i) => connect(url, { transports: ['websocket'], forceNew: true, reconnection: false,
+    extraHeaders: { 'X-Forwarded-For': `203.0.113.${i}` } }));
   const results = await Promise.all(many.map(s => new Promise(res => { s.on('connect', () => res('ok')); s.on('connect_error', () => res('refused')); })));
   assert(results.includes('refused'), 'too many sockets from one address refused');
   many.forEach(s => s.close());
-  console.log('✓ security: CORS allow-list, headers, name cleaning, room-creation + connection limits');
+  console.log('✓ security: CORS allow-list, headers + CSP, no stack traces, name cleaning, room-creation + code-guessing + connection limits (forged X-Forwarded-For ignored)');
 }
 
 (async () => {

@@ -31,8 +31,8 @@
 .g-huroof { --c: #16a34a; }
 .g-money  { --c: #c58a12; }
 .g-pic    { --c: #0e7490; }
-.g-spy    { --c: #9333ea; }
-.g-auc    { --c: #6d28d9; }
+.g-spy    { --c: #7e22ce; }
+.g-auc    { --c: #7a1f3d; }
 
 .game-card-art {
   display: grid; place-items: center;
@@ -47,9 +47,9 @@
 .game-card-body p { color: var(--muted); font-size: 0.95rem; line-height: 1.7; }
 .game-card-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .game-card-meta span { font-size: 0.75rem; font-weight: 700; color: var(--muted); background: var(--surface2); border-radius: 20px; padding: 3px 10px; }
-.game-card-go { padding: 14px 22px 20px; font-weight: 900; color: var(--c); }
+.game-card-go { padding: 14px 22px 20px; font-weight: 900; color: color-mix(in srgb, var(--c) 75%, #000); }
 
-.home-footer { margin-top: auto; padding-top: 40px; color: var(--faint); font-size: 0.85rem; text-align: center; }
+.home-footer { margin-top: auto; padding-top: 40px; color: var(--muted); font-size: 0.85rem; text-align: center; }
 
 @media (max-width: 900px) {
   .games-grid { grid-template-columns: 1fr; }

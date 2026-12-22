@@ -89,7 +89,7 @@ const GAMES = [
   {
     path: '/moneyboard', cls: 'g-money', title: 'لوحة المال', art: <BoardArt />,
     desc: 'ست فئات وستة وثلاثون سؤالاً من ٢٠٠ إلى ٦٠٠ ريال. كل ما زاد المبلغ صعب السؤال.',
-    meta: ['فريقان', '٦٬٠٠٠ سؤال تقريباً'],
+    meta: ['فريقان', '+٨٬٠٠٠ سؤال · ٨١ فئة'],
   },
   {
     path: '/pictures', cls: 'g-pic', title: 'صور وكلمات', art: <PicArt />,

@@ -1,5 +1,6 @@
 .pic { --accent: #0e7490; min-height: 100vh; background: var(--bg); padding: 16px 20px 40px; max-width: 560px; margin: 0 auto; text-align: center; }
-.pic-back { font-weight: 700; color: var(--muted); padding: 8px 4px; }
+.pic-back { font-weight: 700; color: var(--muted); padding: 8px 10px; min-height: 40px; border-radius: 999px; }
+.pic-back:hover { color: var(--text); background: var(--surface2); }
 .pic-title { font-size: 2rem; font-weight: 900; margin: 8px 0 4px; }
 .pic-sub { color: var(--muted); margin-bottom: 16px; }
 .pic-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 20px; text-align: start; display: flex; flex-direction: column; gap: 10px; }
@@ -7,7 +8,7 @@
 .pic-row { display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; }
 .pic-row .input-field { flex: 1; }
 .pic-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
-.pic-chip { padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--border-strong); background: var(--surface); font-weight: 800; cursor: pointer; }
+.pic-chip { min-height: 40px; padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--border-strong); background: var(--surface); font-weight: 800; cursor: pointer; }
 .pic-chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
 .pic-chip:disabled { opacity: .4; }
 .pic-go { background: var(--accent); color: #fff; font-weight: 900; font-size: 1.1rem; padding: 13px; border-radius: 14px; cursor: pointer; margin-top: 8px; }
@@ -20,7 +21,7 @@
 .pic-tile { width: 48px; height: 52px; border-radius: 12px; background: var(--surface); border: 1.5px solid var(--border-strong); box-shadow: var(--shadow-sm); font-size: 1.5rem; font-weight: 900; cursor: pointer; }
 .pic-tile:disabled { opacity: .25; }
 .pic-note { color: var(--muted); font-size: .85rem; }
-.pic-result .good { color: var(--green); font-weight: 900; font-size: 1.5rem; }
+.pic-result .good { color: var(--green-ink); font-weight: 900; font-size: 1.5rem; }
 .pic-result .bad { color: var(--red); font-weight: 900; font-size: 1.3rem; }
 .pic-score { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 24px; color: var(--muted); font-size: .9rem; }
 .pic-rank { display: flex; align-items: center; gap: 10px; padding: 8px 0; font-size: 1.1rem; }
@@ -30,7 +31,9 @@
 .pic-clue-wrap { display: inline-flex; align-items: center; gap: 6px; }
 .pic-img { display: grid; place-items: center; width: clamp(76px, 22vw, 110px); aspect-ratio: 1; font-size: clamp(2.8rem, 12vw, 4.6rem); background: var(--surface2); border: 1px solid var(--border); border-radius: 18px; }
 .pic-plus { font-size: 1.6rem; font-weight: 900; color: var(--muted); }
-.pic-word { display: inline-flex; gap: 6px; margin: 0 8px; }
+.pic-word { display: inline-flex; gap: 6px; margin: 0 8px; max-width: 100%; }
+/* long words shrink their slots instead of running off small screens */
+.pic-word .pic-slot { min-width: 0; flex: 0 1 44px; }
 .pic-example { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 6px 0 18px; }
 .pic-example .pic-img { width: 64px; font-size: 2.4rem; }
 .pic-eq { font-weight: 900; font-size: 1.2rem; }
@@ -50,7 +53,7 @@
 .pic-clue.big .pic-img { width: clamp(110px, 18vw, 220px); font-size: clamp(4rem, 9vw, 8rem); }
 .pic-tv { max-width: 1100px; }
 .pic-q { font-size: 1.5rem; font-weight: 900; margin: 10px 0; }
-.pic-team { padding: 14px 28px; border-radius: 14px; background: var(--tc); color: #fff; font-weight: 900; font-size: 1.1rem; cursor: pointer; }
+.pic-team { padding: 14px 28px; border-radius: 14px; background: color-mix(in srgb, var(--tc) 80%, #000); color: #fff; font-weight: 900; font-size: 1.1rem; cursor: pointer; }
 .pic-tvscores { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
 .pic-plate { background: var(--surface); border: 1px solid var(--border); border-top: 5px solid var(--tc); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; }
 .pic-plate span { font-size: 2rem; font-weight: 900; }
@@ -59,7 +62,7 @@
 .pic-bankrow .pic-img { width: 48px; font-size: 1.6rem; border-radius: 10px; }
 .pic-bankrow .grow { flex: 1; font-weight: 800; }
 .pic-ranking { margin-top: 16px; gap: 0; }
-.pic-solved { color: var(--green); font-weight: 800; font-size: .85rem; }
+.pic-solved { color: var(--green-ink); font-weight: 800; font-size: .85rem; }
 .rk-theme-pic { --rk-accent: #0e7490; --rk-ink: #fff; }
 
 .pic-foot { margin-top: 18px; }

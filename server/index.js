@@ -15,7 +15,7 @@ const path = require('path');
 const fs = require('fs');
 const { Server } = require('socket.io');
 const cors = require('cors');
-const { RoomManager, cleanName } = require('./rooms');
+const { RoomManager, cleanName, tokenMatches } = require('./rooms');
 const { AsbiqhumGame } = require('./games/asbiqhum');
 const { HuroofGame } = require('./games/huroof');
 const { MoneyBoardGame, VALID_CATEGORIES } = require('./games/moneyboard');
@@ -43,8 +43,24 @@ const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', 1);   // behind Render's proxy: req.ip / protocol come from X-Forwarded-*
 
+// Content-Security-Policy for everything the server sends (the built index.html also
+// carries the same policy as a <meta>; the header adds frame-ancestors, which a meta can't).
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com",
+  "img-src 'self' data:",
+  "connect-src 'self' https: wss: http: ws:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'",
+].join('; ');
+
 // Security headers for everything the server sends
 app.use((req, res, next) => {
+  res.setHeader('Content-Security-Policy', CSP);
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
@@ -70,14 +86,48 @@ const io = new Server(server, {
 const MAX_SOCKETS_PER_IP = Number(process.env.GG_MAX_SOCKETS_PER_IP) || 40;
 const CREATE_WINDOW_MS = 10 * 60 * 1000;
 const MAX_CREATES_PER_IP = Number(process.env.GG_MAX_CREATES_PER_IP) || 12;
+const CONN_WINDOW_MS = 60 * 1000;
+const MAX_CONN_PER_MIN = Number(process.env.GG_MAX_CONN_PER_MIN) || 120;   // reconnect storms
 const socketsByIp = new Map();   // ip → count
 const createsByIp = new Map();   // ip → [timestamps]
-const clientIp = socket => {
-  const fwd = socket.handshake.headers['x-forwarded-for'];
-  return (typeof fwd === 'string' && fwd.split(',')[0].trim()) || socket.handshake.address || 'unknown';
-};
+const connsByIp = new Map();     // ip → { start, n }
+// Wrong room codes / seat tokens per IP per minute: stops guessing room codes (5 chars)
+// to wander into strangers' lobbies.
+const MAX_CODE_MISSES = Number(process.env.GG_MAX_CODE_MISSES) || 30;
+const missesByIp = new Map();    // ip → { start, n }
+
+// The client address used for the limits above. The first X-Forwarded-For hop is
+// written by the client itself (spoofable — anyone could pretend to be a new IP and
+// bypass every limit), so it is never trusted on its own:
+//  • GG_IP_HEADER set → that header (set by your proxy; for X-Forwarded-For the
+//    LAST hop is used, i.e. the one your proxy appended)
+//  • on Render (env RENDER) → CF-Connecting-IP, which Render's Cloudflare edge
+//    always overwrites, else the last X-Forwarded-For hop
+//  • otherwise (no proxy) → the TCP peer address
+const IP_HEADER = (process.env.GG_IP_HEADER || (process.env.RENDER ? 'cf-connecting-ip' : '')).toLowerCase();
+const lastHop = v => (typeof v === 'string' ? v.split(',').map(x => x.trim()).filter(Boolean).pop() : '') || '';
+function clientIp(socket) {
+  const h = socket.handshake.headers;
+  let ip = '';
+  if (IP_HEADER) ip = lastHop(h[IP_HEADER]);
+  if (!ip && (IP_HEADER || process.env.RENDER)) ip = lastHop(h['x-forwarded-for']);
+  return (ip || socket.handshake.address || 'unknown').slice(0, 64);
+}
+// fixed one-minute window counter: count(map, ip) → hits in the current window
+function bump(map, ip, add = 1) {
+  const now = Date.now();
+  const e = map.get(ip);
+  if (!e || now - e.start > CONN_WINDOW_MS) { map.set(ip, { start: now, n: add }); return add; }
+  e.n += add;
+  return e.n;
+}
+const mayConnect = ip => bump(connsByIp, ip) <= MAX_CONN_PER_MIN;
+const tooManyMisses = ip => bump(missesByIp, ip, 0) >= MAX_CODE_MISSES;
+const missed = ip => bump(missesByIp, ip);
+const MISS_ERROR = 'محاولات كثيرة برمز غير صحيح — انتظر دقيقة';
 io.use((socket, next) => {
   const ip = clientIp(socket);
+  if (!mayConnect(ip)) return next(new Error('too many connections'));
   const n = socketsByIp.get(ip) || 0;
   if (n >= MAX_SOCKETS_PER_IP) return next(new Error('too many connections'));
   socketsByIp.set(ip, n + 1);
@@ -99,6 +149,7 @@ function mayCreateRoom(ip) {
 setInterval(() => {
   const now = Date.now();
   for (const [ip, ts] of createsByIp) if (!ts.some(t => now - t < CREATE_WINDOW_MS)) createsByIp.delete(ip);
+  for (const map of [connsByIp, missesByIp]) for (const [ip, e] of map) if (now - e.start > CONN_WINDOW_MS) map.delete(ip);
 }, 60 * 1000).unref();
 
 const rooms = new RoomManager(io, {
@@ -116,6 +167,8 @@ app.get('/api/health', (req, res) => res.json({
   questions: questions.length,
   ...rooms.stats(),
 }));
+// Your own IP as the abuse limits see it (lets the operator check the proxy header on the host).
+app.get('/api/ip', (req, res) => res.json({ ip: clientIp({ handshake: { headers: req.headers, address: req.socket.remoteAddress } }) }));
 app.get('/api/categories', (req, res) => res.json({ categories: VALID_CATEGORIES }));
 
 // ── Static client (when the server also hosts the site) ───────────────────────
@@ -129,6 +182,15 @@ if (fs.existsSync(path.join(dist, 'index.html'))) {
 } else {
   app.get('/', (req, res) => res.type('text').send('Gathering Games server is running. See /api/health'));
 }
+
+// Unknown paths and errors (e.g. a malformed %-encoded URL): plain text, never a stack trace.
+app.use((req, res) => res.status(404).type('text').send('Not found'));
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  const status = Number.isInteger(err && err.status) && err.status >= 400 && err.status < 600 ? err.status : 500;
+  if (status >= 500) console.error('[http]', err);
+  res.status(status).type('text').send(status === 500 ? 'Server error' : 'Bad request');
+});
 
 // ── Socket.IO ─────────────────────────────────────────────────────────────────
 const RATE_WINDOW_MS = 1000;
@@ -196,8 +258,9 @@ io.on('connection', (socket) => {
   on('room:join', ({ game, code, name, team }) => {
     const n = cleanName(name);
     if (!n) return { ok: false, error: 'أدخل اسمك' };
+    if (tooManyMisses(socket.data.ip)) return { ok: false, error: MISS_ERROR, limited: true };
     const room = rooms.get(code);
-    if (!room || room.type !== game) return { ok: false, error: 'الغرفة غير موجودة — تأكد من الرمز' };
+    if (!room || room.type !== game) { missed(socket.data.ip); return { ok: false, error: 'الغرفة غير موجودة — تأكد من الرمز' }; }
     if (room.game.phase !== 'lobby') return { ok: false, error: 'اللعبة بدأت بالفعل' };
     leaveCurrent();
     const { player, error } = room.addPlayer(n, { team: room.game.normaliseTeam ? room.game.normaliseTeam(team) : null });
@@ -206,10 +269,15 @@ io.on('connection', (socket) => {
   });
 
   on('room:rejoin', ({ game, code, token }) => {
+    if (tooManyMisses(socket.data.ip)) return { ok: false, error: MISS_ERROR, limited: true };
     const room = rooms.get(code);
-    if (!room || room.type !== game || typeof token !== 'string') return { ok: false, error: 'انتهت الغرفة', gone: true };
-    const player = [...room.players.values()].find(p => p.token === token);
-    if (!player) return { ok: false, error: 'انتهت جلستك في هذه الغرفة', gone: true };
+    if (!room || room.type !== game || typeof token !== 'string' || token.length > 64) { missed(socket.data.ip); return { ok: false, error: 'انتهت الغرفة', gone: true }; }
+    const player = [...room.players.values()].find(p => tokenMatches(p.token, token));
+    if (!player) { missed(socket.data.ip); return { ok: false, error: 'انتهت جلستك في هذه الغرفة', gone: true }; }
+    // moving to another seat (other room / other seat) → leave the current one first,
+    // so the old seat doesn't stay "connected" forever on this socket
+    const cur = rooms.ofSocket(socket.id);
+    if (cur && cur.player !== player) leaveCurrent();
     return seat(room, player);
   });
 

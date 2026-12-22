@@ -15,6 +15,8 @@
   --huroof-team-b-glow:   rgba(249,115,22,0.40);
   --huroof-accent:        #fbbf24;
   --huroof-accent-dim:    rgba(251,191,36,0.15);
+  --huroof-accent-ink:    #15803d;   /* accent for text (AA on white) */
+  --huroof-accent-fill:   #16a34a;   /* accent fill carrying white text */
   --huroof-bg:            #f6f4f0;
   --huroof-surface:       #ffffff;
 }
@@ -26,7 +28,7 @@
 .huroof-setup {
   background: var(--bg);
 }
-.huroof-setup .setup-card h1 { color: var(--huroof-accent); }
+.huroof-setup .setup-card h1 { color: var(--huroof-accent-ink); }
 .huroof-setup .setup-icon { font-size: 2.8rem; margin-bottom: 4px; }
 
 /* Team config */
@@ -52,7 +54,8 @@
   border: 2px solid var(--border); cursor: pointer; transition: all 0.2s;
 }
 .size-btn:hover  { border-color: var(--border-strong); }
-.size-btn.selected { border-color: var(--huroof-accent); color: var(--huroof-accent); background: var(--huroof-accent-dim); }
+.size-btn.selected { border-color: var(--huroof-accent); color: var(--huroof-accent-ink); background: var(--huroof-accent-dim); }
+.size-btn { min-height: 42px; }
 
 /* Theme picker */
 .theme-picker { display: flex; flex-direction: column; gap: 10px; align-items: center; width: 100%; }
@@ -98,12 +101,12 @@
   padding: 6px 12px; border-radius: var(--radius-sm);
   background: var(--surface2); border: 1px solid var(--border);
   color: var(--muted); font-size: 0.88rem; cursor: pointer; transition: all 0.2s;
-  white-space: nowrap;
+  white-space: nowrap; min-height: 40px;
 }
 .back-btn-inline:hover { color: var(--text); border-color: var(--border-strong); }
 .huroof-phase-label {
   font-size: 1rem; font-weight: 800;
-  color: var(--huroof-accent); text-align: center; flex: 1;
+  color: var(--huroof-accent-ink); text-align: center; flex: 1;
 }
 
 /* ── Score bar ─────────────────────────────────────────────────────────── */
@@ -133,7 +136,7 @@
   width: 100%; max-width: 760px;
   padding: 10px 18px; border-radius: var(--radius);
   font-size: 0.95rem; font-weight: 700; text-align: center;
-  border: 1px solid; animation: slideDown 0.3s ease;
+  border: 1px solid var(--border); background: var(--surface); animation: slideDown 0.3s ease;
 }
 @keyframes slideDown {
   from { opacity: 0; transform: translateY(-10px); }
@@ -147,17 +150,17 @@
   font-size: 1rem; font-weight: 700; text-align: center;
 }
 .result-flash.flash-correct {
-  background: rgba(34,197,94,0.12); border: 2px solid #22c55e; color: #22c55e;
+  background: rgba(34,197,94,0.12); border: 2px solid #22c55e; color: var(--green-ink);
   box-shadow: 0 4px 20px rgba(34,197,94,0.2);
 }
 .result-flash.flash-wrong {
-  background: rgba(239,68,68,0.1); border: 2px solid #ef4444; color: #ef4444;
+  background: rgba(239,68,68,0.1); border: 2px solid #ef4444; color: #dc2626;
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
    FLAT-TOP HEXAGONAL HONEYCOMB
    ══════════════════════════════════════════════════════════════════════════
-   Flat-top hex: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%)
+   Pointy-top hex: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)
    Width > Height (W ≈ 1.155 × H for a regular flat-top hexagon)
    Rows go left→right; odd rows indented right by W/2
    ══════════════════════════════════════════════════════════════════════════ */
@@ -176,19 +179,19 @@
 .hex-row {
   display: flex;
   gap: 5px;
-  margin-top: -22px;   /* overlap: ≈ H × 0.28  — creates the honeycomb interlock */
+  margin-top: -21px;   /* pointy-top honeycomb: rows overlap by H/4 (minus a little for the gap) */
 }
 .hex-row:first-child { margin-top: 0; }
 
-/* Odd rows shifted right by (W + gap) / 2 ≈ (94 + 5) / 2 ≈ 50px */
-.hex-row-odd { margin-left: 50px; }
+/* Odd rows shifted right by (W + gap) / 2 = (83 + 5) / 2 = 44px */
+.hex-row-odd { margin-left: 44px; }
 
 /* ── Individual hex cell ──────────────────────────────────────────────── */
 .hex-cell {
-  /* Flat-top: wider than tall — W:H ≈ 2:√3 ≈ 1.155:1 */
-  width:  92px;
-  height: 80px;
-  clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+  /* Pointy-top: taller than wide — W:H = √3:2 ≈ 0.866:1 */
+  width:  83px;
+  height: 96px;
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
 
   display: flex; align-items: center; justify-content: center;
   font-size: 1.55rem; font-weight: 900;
@@ -202,7 +205,7 @@
 .hex-cell::before {
   content: '';
   position: absolute; inset: 0;
-  clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
   background: var(--border-strong);
   z-index: 0;
   transition: background 0.32s ease, filter 0.32s ease;
@@ -213,12 +216,15 @@
   position: relative; z-index: 1;
   width: calc(100% - 6px);
   height: calc(100% - 6px);
-  clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
   display: flex; align-items: center; justify-content: center;
   background: var(--huroof-surface, var(--surface));
   transition: background 0.32s ease, color 0.32s ease;
   font-size: inherit; font-weight: inherit; color: inherit;
 }
+
+/* Hexes are disabled buttons whenever they can't be picked — keep them crisp */
+.hex-cell:disabled { opacity: 1; cursor: default; }
 
 /* Clickable / hover */
 .hex-cell.clickable { cursor: pointer; }
@@ -228,7 +234,8 @@
 }
 .hex-cell.clickable:hover::before { background: var(--huroof-accent); }
 .hex-cell.clickable:hover .hex-cell-inner {
-  background: var(--huroof-accent-dim); color: var(--huroof-accent);
+  background: linear-gradient(var(--huroof-accent-dim), var(--huroof-accent-dim)), var(--huroof-surface, #fff);
+  color: var(--huroof-accent-ink);
 }
 
 /* Selectable (path-select glow on all unowned hexes) */
@@ -237,7 +244,9 @@
   animation: selectPulse 1.35s ease-in-out infinite;
 }
 .hex-cell.adjacent-selectable .hex-cell-inner {
-  background: var(--huroof-accent-dim); color: var(--huroof-accent);
+  /* tint over an opaque white face, so the pulsing outline doesn't bleed through */
+  background: linear-gradient(var(--huroof-accent-dim), var(--huroof-accent-dim)), var(--huroof-surface, #fff);
+  color: var(--huroof-accent-ink);
 }
 @keyframes selectPulse {
   0%, 100% { opacity: 0.5; }
@@ -268,7 +277,8 @@
   animation: activePulse 0.85s ease-in-out infinite;
 }
 .hex-cell.selected-cell .hex-cell-inner {
-  background: var(--huroof-accent-dim); color: var(--huroof-accent);
+  background: linear-gradient(var(--huroof-accent-dim), var(--huroof-accent-dim)), var(--huroof-surface, #fff);
+  color: var(--huroof-accent-ink);
 }
 @keyframes activePulse {
   0%, 100% { filter: brightness(1); }
@@ -317,7 +327,7 @@
 
 .buzzer-badge {
   font-size: 1.35rem; font-weight: 900;
-  color: var(--huroof-accent); text-align: center;
+  color: var(--huroof-accent-ink); text-align: center;
 }
 
 /* Team buzzer grid — 1 or 2 columns depending on count */
@@ -354,7 +364,7 @@
   padding: 5px 16px; border-radius: 20px;
   background: var(--huroof-accent-dim);
   border: 1px solid var(--huroof-accent);
-  color: var(--huroof-accent);
+  color: var(--huroof-accent-ink);
   font-size: 0.9rem; font-weight: 800;
 }
 .letter-badge {
@@ -380,12 +390,12 @@
 .opt-btn:hover:not(:disabled) {
   border-color: var(--huroof-accent);
   background: var(--huroof-accent-dim);
-  color: var(--huroof-accent);
+  color: var(--huroof-accent-ink);
 }
 .opt-btn.picked {
   border-color: var(--huroof-accent);
   background: var(--huroof-accent-dim);
-  color: var(--huroof-accent);
+  color: var(--huroof-accent-ink);
 }
 
 /* ── Teams legend ─────────────────────────────────────────────────────── */
@@ -408,18 +418,18 @@
    ══════════════════════════════════════════════════════════════════════════ */
 
 @media (max-width: 620px) {
-  .hex-cell      { width: 68px; height: 59px; font-size: 1.2rem; }
-  .hex-row       { margin-top: -16px; gap: 4px; }
-  .hex-row-odd   { margin-left: 36px; }
+  .hex-cell      { width: 61px; height: 70px; font-size: 1.2rem; }
+  .hex-row       { margin-top: -15px; gap: 4px; }
+  .hex-row-odd   { margin-left: 33px; }
   .buzzer-card   { padding: 22px 18px; }
   .opts-grid     { grid-template-columns: 1fr; }
   .buzzer-team-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 440px) {
-  .hex-cell      { width: 55px; height: 48px; font-size: 0.98rem; }
-  .hex-row       { margin-top: -13px; gap: 3px; }
-  .hex-row-odd   { margin-left: 29px; }
+  .hex-cell      { width: 49px; height: 56px; font-size: 0.98rem; }
+  .hex-row       { margin-top: -12px; gap: 3px; }
+  .hex-row-odd   { margin-left: 26px; }
   .score-item    { font-size: 0.74rem; padding: 4px 9px; }
   .buzzer-badge  { font-size: 1.1rem; }
 }
@@ -454,16 +464,18 @@
 .q-hint { font-size: 0.85rem; color: var(--muted); font-weight: 700; }
 
 .opt-btn.opt-correct {
-  border-color: #22c55e; background: rgba(34,197,94,0.16); color: #22c55e;
+  border-color: #22c55e; background: rgba(34,197,94,0.16); color: var(--green-ink);
 }
 .opt-btn.opt-wrong {
-  border-color: #ef4444; background: rgba(239,68,68,0.14); color: #ef4444;
+  border-color: #ef4444; background: rgba(239,68,68,0.14); color: #dc2626;
 }
+/* after the reveal the options are disabled — keep correct / wrong readable */
+.opt-btn:disabled { opacity: 1; cursor: default; }
 .opt-btn.opt-dim { opacity: 0.45; }
 
 .skip-q-btn {
-  background: transparent; border: 1px dashed var(--border); color: var(--muted);
-  padding: 7px 14px; border-radius: 20px; font-size: 0.82rem; font-weight: 700;
+  background: transparent; border: 1px dashed var(--border-strong); color: var(--muted);
+  padding: 10px 16px; min-height: 40px; border-radius: 20px; font-size: 0.82rem; font-weight: 700;
   cursor: pointer; font-family: inherit;
 }
 .skip-q-btn:hover { color: var(--text); border-color: var(--huroof-accent); }
@@ -483,16 +495,16 @@
 .huroof-online-btn { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 8px; }
 .huroof-online-btn small { font-size: 0.75rem; opacity: 0.7; font-weight: 500; }
 .huroof-room-logo { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.huroof-room-logo h1 { margin: 0; color: var(--huroof-accent, #22c55e); font-size: 2rem; font-weight: 900; }
-.huroof-room-hex { font-size: 2.6rem; line-height: 1; color: var(--huroof-accent, #22c55e); filter: drop-shadow(0 0 14px rgba(34, 197, 94, 0.5)); }
-.huroof-room-kicker { font-size: 0.8rem; color: #94a3b8; font-weight: 700; }
+.huroof-room-logo h1 { margin: 0; color: var(--huroof-accent-ink, #15803d); font-size: 2rem; font-weight: 900; }
+.huroof-room-hex { font-size: 2.6rem; line-height: 1; color: var(--huroof-accent-ink, #15803d); }
+.huroof-room-kicker { font-size: 0.8rem; color: var(--muted); font-weight: 700; }
 .huroof-setup .rk-lobby { max-width: 620px; gap: 14px; }
 .huroof-my-team { font-size: 0.78rem; font-weight: 900; padding: 4px 10px; border-radius: 20px; border: 1px solid; white-space: nowrap; }
 .opt-btn.opt-picked { outline: 2px solid var(--huroof-accent, #22c55e); }
 .huroof-room-buzz { grid-column: 1 / -1; min-height: 96px; font-size: 1.4rem !important; }
 
 /* ── TV display screen ── */
-.huroof-tv-wait { grid-column: 1 / -1; text-align: center; font-size: 1.4rem; font-weight: 900; color: var(--huroof-accent); animation: pulse 1.8s ease-in-out infinite; }
+.huroof-tv-wait { grid-column: 1 / -1; text-align: center; font-size: 1.4rem; font-weight: 900; color: var(--huroof-accent-ink); animation: pulse 1.8s ease-in-out infinite; }
 .is-tv .buzzer-card { max-width: 900px; padding: 40px 48px; }
 .is-tv .buzzer-card .q-text { font-size: 2.2rem; }
 .is-tv .buzzer-card .opt-btn { font-size: 1.4rem; padding: 20px; }
@@ -500,3 +512,11 @@
 .is-tv .buzzer-card .opt-btn.opt-dim { opacity: 0.4; }
 .is-tv .letter-badge { width: 96px; height: 96px; font-size: 3rem; }
 .huroof-setup.is-tv .rk-lobby { max-width: 900px; }
+
+/* Big screens (laptop / TV): the board is the show — let it fill the space */
+@media (min-width: 1100px) and (min-height: 760px) {
+  .hex-cell      { width: 111px; height: 128px; font-size: 2rem; }
+  .hex-row       { margin-top: -29px; gap: 6px; }
+  .hex-row-odd   { margin-left: 59px; }
+  .huroof-header, .score-bar, .path-select-hint, .result-flash { max-width: 900px; }
+}

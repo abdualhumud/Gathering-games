@@ -10,7 +10,7 @@ const KEY = 'gg-server-url';
 const GAME_SERVER = 'https://gathering-games.onrender.com';   // free Render web service (render.yaml)
 
 function stored() {
-  try { return localStorage.getItem(KEY) || ''; } catch { return ''; }
+  try { return normaliseUrl(localStorage.getItem(KEY) || ''); } catch { return ''; }
 }
 
 export function defaultServerUrl() {
@@ -27,11 +27,16 @@ export function defaultServerUrl() {
 
 export function getServerUrl() { return stored() || defaultServerUrl(); }
 
+/** Only a plain http(s) origin is accepted (no credentials, paths or other schemes). */
 export function normaliseUrl(raw) {
-  let u = String(raw || '').trim();
+  let u = String(raw || '').trim().slice(0, 300);
   if (!u) return '';
   if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
-  return u.replace(/\/+$/, '');
+  try {
+    const url = new URL(u);
+    if ((url.protocol !== 'https:' && url.protocol !== 'http:') || url.username || url.password) return '';
+    return url.origin;
+  } catch { return ''; }
 }
 
 let current = null;

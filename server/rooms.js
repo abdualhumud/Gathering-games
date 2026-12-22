@@ -20,13 +20,20 @@ const MAX_ROOM_AGE_MS = 8 * 60 * 60 * 1000;
 
 const randId = (bytes = 9) => crypto.randomBytes(bytes).toString('base64url');
 
+/** Constant-time comparison of a seat token with what the client sent. */
+function tokenMatches(secret, given) {
+  if (typeof secret !== 'string' || typeof given !== 'string') return false;
+  const a = Buffer.from(secret), b = Buffer.from(given);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
 // Strips control characters, angle brackets and invisible / direction-override
 // characters (U+200B–U+200F, U+202A–U+202E, U+2066–U+2069, U+FEFF) that could be
 // used to spoof another player's name or flip the layout.
 function cleanName(raw) {
   if (typeof raw !== 'string') return '';
   return raw
-    .replace(/[\u0000-\u001f\u007f-\u009f<>\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '')
+    .replace(/[\u0000-\u001f\u007f-\u009f<>\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f\u202a-\u202e\u2060-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff0-\uffff]/g, '')
     .replace(/\s+/g, ' ').trim().slice(0, 20);
 }
 
@@ -105,7 +112,10 @@ class Room {
     if (!this.connectedPlayers().length) this.emptySince = Date.now();
     this.game.onDisconnect && this.game.onDisconnect(player);
     // In the lobby a dropped seat is freed after a grace period.
-    setTimeout(() => {
+    // (one pending check per seat: reconnect storms don't pile up timers)
+    clearTimeout(player._dropTimer);
+    player._dropTimer = setTimeout(() => {
+      player._dropTimer = null;
       if (!this.manager.rooms.has(this.code)) return;
       if (!player.connected && this.game.phase === 'lobby' && this.players.get(player.id) === player) {
         this.removePlayer(player.id);
@@ -143,7 +153,11 @@ class Room {
     }
   }
 
-  destroy() { this.clearSchedule(); this.game.destroy && this.game.destroy(); }
+  destroy() {
+    this.clearSchedule();
+    for (const p of this.players.values()) clearTimeout(p._dropTimer);
+    this.game.destroy && this.game.destroy();
+  }
 }
 
 class RoomManager {
@@ -206,4 +220,4 @@ class RoomManager {
   }
 }
 
-module.exports = { RoomManager, cleanName };
+module.exports = { RoomManager, cleanName, tokenMatches };

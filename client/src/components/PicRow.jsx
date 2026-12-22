@@ -8,7 +8,9 @@ export const PHOTO_BASE = `${import.meta.env.BASE_URL}`;
 export const photosOn = () => { try { return localStorage.getItem('gg-pic-style') !== 'emoji'; } catch { return true; } };
 
 export function Pic({ c }) {
-  if (typeof c === 'string' && c.startsWith('data:image/')) return <img src={c} alt="" />;
+  // own photos («بنك صوري»): only raster data: URLs, rendered as <img> (never as markup)
+  if (typeof c === 'string' && /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(c)) return <img src={c} alt="" />;
+  if (typeof c === 'string' && c.startsWith('data:')) return null;
   const ph = PHOTOS[c];
   if (ph && photosOn()) return <img src={PHOTO_BASE + ph.f} alt="" loading="lazy" />;
   return c;

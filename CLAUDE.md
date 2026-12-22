@@ -368,16 +368,40 @@ from the default branch); rooms are in memory and reset on restart/deploy.
 - **Origins:** browsers may only connect from the server's own origin, `https://abdualhumud.github.io`
   or localhost/LAN dev (`originAllowed` in server/index.js). Extra origins via env `CORS_ORIGIN`
   (comma-separated; `*` disables the check — don't set it in render.yaml).
-- **Abuse limits (in memory):** ≤ 40 sockets per IP (`GG_MAX_SOCKETS_PER_IP` — a whole gathering shares one home IP), ≤ 12 room creations
-  per IP per 10 min (`GG_MAX_CREATES_PER_IP`), ≤ 300 rooms total (`GG_MAX_ROOMS`), 25 requests/s
-  per socket (`GG_RATE_MAX`, flooding at 8× disconnects), 100 KB max message. IP = first
-  `X-Forwarded-For` hop (`trust proxy` 1 — Render's proxy).
+- **Abuse limits (in memory):** ≤ 40 sockets per IP (`GG_MAX_SOCKETS_PER_IP` — a whole gathering shares one home IP),
+  ≤ 120 new connections per IP per minute (`GG_MAX_CONN_PER_MIN`, reconnect storms), ≤ 12 room creations per IP per 10 min
+  (`GG_MAX_CREATES_PER_IP`), ≤ 30 wrong room codes / seat tokens per IP per minute (`GG_MAX_CODE_MISSES`, stops guessing
+  codes; the reply carries `limited: true` and the client keeps its saved seat), ≤ 300 rooms total (`GG_MAX_ROOMS`),
+  25 requests/s per socket (`GG_RATE_MAX`, flooding at 8× disconnects), 100 KB max message.
+- **Client IP** (`clientIp` in server/index.js): the first `X-Forwarded-For` hop is written by the client and is
+  **never** trusted (it let anyone bypass every per-IP limit). On Render (env `RENDER`) the IP is `CF-Connecting-IP`
+  (set by Render's Cloudflare edge), else the last XFF hop; elsewhere the TCP peer, or the header named in `GG_IP_HEADER`
+  (last hop) when you run behind your own proxy. `trust proxy` 1 is only used for `req.secure` (HSTS).
 - **Input:** every handler is wrapped and validated; names/team names go through `cleanName`
-  (strips control, `<>`, zero-width and bidi-override characters, max 20). Answers never leave the
-  server before the question resolves; tokens are never included in `room:state`.
+  (strips control, `<>`, zero-width, bidi-override, Arabic letter mark, soft hyphen, Hangul fillers, variation selectors —
+  an invisible-only name is refused; max 20). Answers never leave the server before the question resolves; tokens are
+  never included in `room:state`.
+- **Seats:** tokens are 18 random bytes, compared with `crypto.timingSafeEqual` (`tokenMatches`), max 64 chars accepted.
+  `room:rejoin` into a different seat first leaves the socket's current seat (no ghost "connected" seat that keeps a room
+  alive). One pending lobby-drop timer per seat (`player._dropTimer`, cleared on `room.destroy`).
+- **Display seat** can't join a team (`team` action refused for `role: 'display'` in Money/Huroof), so it can never
+  pick/answer.
+- **Hidden info:** Huroof online hides the answer while the other team still has its steal (`result.stealNext`, no
+  `answer` in `result`/`question` during that gap). Known, accepted: the client bundle ships the whole bank for offline
+  play, so a determined player could look up an online question/puzzle (by id or text) in the JS — not fixable without
+  dropping local mode.
 - **Headers:** nosniff, `X-Frame-Options: SAMEORIGIN`, Referrer-Policy, Permissions-Policy, COOP,
-  HSTS on https. The built site carries a CSP `<meta>` (vite.config.js `cspPlugin`, build only):
-  scripts only from self — never add inline `<script>` or third-party script tags.
+  HSTS on https, and a `Content-Security-Policy` header on every server response (same policy as the build's meta +
+  `frame-ancestors 'self'`; keep `CSP` in server/index.js and vite.config.js in sync). The built site carries a CSP
+  `<meta>` (vite.config.js `cspPlugin`, build only): scripts only from self — never add inline `<script>` or third-party
+  script tags. Unknown paths → plain 404, errors → plain text (never Express's stack-trace page).
+- **Client:** the saved seat (`gg-room-<game>`) records the server URL it came from and is only ever sent back to that
+  server (changing «عنوان الخادم» can't leak tokens to another host). The server address is only set by hand in the room
+  screen (never from a URL/invite param) and `normaliseUrl` keeps just an http(s) origin (no credentials/paths/other
+  schemes). `<Pic>` renders only `data:image/(jpeg|png|webp|gif);base64,…` as `<img>`; any other `data:` is dropped.
+- **CI:** workflows have `permissions: {}` at the top and per-job grants (build: `contents: read`; deploy: `pages: write`,
+  `id-token: write`); third-party actions are pinned to commit SHAs (with the version in a comment), checkout uses
+  `persist-credentials: false`, installs use `npm ci`. No untrusted `${{ }}` input is interpolated into `run:` scripts.
 - **Dependencies:** `npm audit` must stay at 0 for root and client.
 
 ## Sound effects

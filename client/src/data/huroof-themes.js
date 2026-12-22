@@ -19,6 +19,28 @@ function makeTeam(hex) {
   };
 }
 
+
+/**
+ * inkColor(hex, minRatio) — the same hue, darkened just enough to reach
+ * `minRatio` contrast against white. Team colours are bright (made for fills),
+ * so use ink(c) for coloured TEXT on light surfaces and fill(c) for solid
+ * backgrounds that carry white text (large text → 3:1).
+ */
+function relLum(r, g, b) {
+  const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+}
+export function inkColor(hex, minRatio = 4.5) {
+  if (typeof hex !== 'string' || !/^#[0-9a-f]{6}$/i.test(hex)) return hex;
+  let r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+  for (let i = 0; i < 40 && 1.05 / (relLum(r, g, b) + 0.05) < minRatio; i++) {
+    r = Math.round(r * 0.94); g = Math.round(g * 0.94); b = Math.round(b * 0.94);
+  }
+  return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+}
+export const ink = c => inkColor(c, 5.2);   // a little extra: text often sits on a tinted chip
+export const fill = c => inkColor(c, 3);
+
 // ── Preset Themes ─────────────────────────────────────────────────────────────
 
 const HUROOF_THEMES = {
@@ -164,6 +186,10 @@ export function applyThemeCSS(theme) {
   // backgrounds are the platform's light surfaces (theme.bg/surface are legacy).
   set('--huroof-accent',        theme.teamA?.main || theme.accent);
   set('--huroof-accent-dim',    theme.teamA?.dim || theme.accentDim);
+  set('--huroof-accent-ink',    ink(theme.teamA?.main || theme.accent));
+  set('--huroof-accent-fill',   fill(theme.teamA?.main || theme.accent));
+  set('--huroof-team-a-ink',    ink(theme.teamA?.main));
+  set('--huroof-team-b-ink',    ink(theme.teamB?.main));
   set('--huroof-bg',            '#f6f4f0');
   set('--huroof-surface',       '#ffffff');
 }

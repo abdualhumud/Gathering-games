@@ -32,7 +32,11 @@ export function useRoom(game) {
   const tryRejoin = useCallback(async () => {
     const seat = loadSeat(game);
     if (!seat) return;
+    // The seat token is a secret for the server that issued it: never send it to a
+    // different server (e.g. after «عنوان الخادم» was changed to another address).
+    if (!seat.server || seat.server !== getServerUrl()) { saveSeat(game, null); return; }
     const res = await request('room:rejoin', { game, code: seat.code, token: seat.token });
+    if (!res.ok && res.limited) { setError(res.error); return; }   // keep the seat, try again later
     if (!res.ok) {
       saveSeat(game, null);
       setState(null);
@@ -77,7 +81,7 @@ export function useRoom(game) {
   const enter = useCallback(async (event, data) => {
     setError(''); setNotice('');
     const res = await request(event, { game, ...data });
-    if (res.ok) saveSeat(game, { code: res.code, token: res.token });
+    if (res.ok) saveSeat(game, { code: res.code, token: res.token, server: getServerUrl() });
     else setError(res.error || 'تعذّر الدخول');
     return res;
   }, [game, request]);

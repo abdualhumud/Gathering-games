@@ -113,7 +113,7 @@ export function RoomEntry({ room, logo, teams, defaultTeam, createOptions, onExi
         <button className={`rk-btn ${code ? '' : 'ghost'}`} disabled={!ready || busy || !name.trim() || code.length < 4}
           onClick={() => run(() => room.join(code, name.trim(), extra))}>انضم</button>
       </div>
-      {onExit && <button className="rk-link center" onClick={onExit}>← العودة</button>}
+      {onExit && <button className="rk-link center" onClick={onExit}>→ العودة</button>}
     </div>
   );
 }

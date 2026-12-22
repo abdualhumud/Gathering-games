@@ -422,7 +422,7 @@ export default function MoneyBoardPage() {
   // ── Mode selector ─────────────────────────────────────────────────────────
   if (!mode) return (
     <div className="page mb-setup">
-      <button className="back-btn" onClick={() => navigate('/')}>← العودة</button>
+      <button className="back-btn" onClick={() => navigate('/')}>→ العودة</button>
       <div className="mb-stage-card pop-in">
         <div className="mb-marquee">
           <span className="mb-marquee-kicker">مسابقة الفريقين</span>
@@ -451,7 +451,7 @@ export default function MoneyBoardPage() {
     // ── Setup ──
     if (local.screen === 'setup') return (
       <div className="page mb-setup">
-        <button className="back-btn" onClick={() => setMode(null)}>← العودة</button>
+        <button className="back-btn" onClick={() => setMode(null)}>→ العودة</button>
         <div className="mb-stage-card mb-setup-card pop-in">
           <div className="mb-marquee">
             <span className="mb-marquee-kicker">مسابقة الفريقين</span>

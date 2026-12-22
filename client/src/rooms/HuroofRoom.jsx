@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { QText } from '../speech.jsx';
 import Timer from '../components/Timer';
 import { HexGrid, ScoreBar, rgba, PATH_GOAL } from '../pages/HuroofPage';
+import { ink, fill } from '../data/huroof-themes';
 import { useRoom } from './useRoom';
 import { useCue } from '../sound';
 import { RoomEntry, RoomCode, PlayerList, ConnectionBanner, RoomError, AnswerBySetting } from './RoomKit';
@@ -92,7 +93,7 @@ export default function HuroofRoom({ onExit }) {
         <ConnectionBanner room={room} />
         <div className="gameover-hero pop-in">
           <div className="gameover-trophy">{w?.team === myTeam && !w?.tie ? '🏆' : '⬡'}</div>
-          <h1 className="winner-text" style={{ color: w?.tie ? 'var(--gold)' : winner?.color }}>{title}</h1>
+          <h1 className="winner-text" style={{ color: w?.tie ? 'var(--gold-ink)' : ink(winner?.color) }}>{title}</h1>
         </div>
         <div className="final-grid-wrap">
           <HexGrid grid={s.grid} teams={teams} activeIdx={-1} selectableIdxs={[]} onSelect={() => {}}
@@ -129,27 +130,28 @@ export default function HuroofRoom({ onExit }) {
       <ConnectionBanner room={room} />
       <RoomError room={room} />
       <div className="huroof-header">
-        <button className="back-btn-inline" onClick={leave}>← مغادرة</button>
+        <button className="back-btn-inline" onClick={leave}>→ مغادرة</button>
         <div className="huroof-phase-label">{label}</div>
         {myTeam !== undefined && myTeam !== null && (
-          <span className="huroof-my-team" style={{ color: myColor, borderColor: rgba(myColor, 0.5) }}>أنت: {teams[myTeam].name}</span>
+          <span className="huroof-my-team" style={{ color: ink(myColor), borderColor: rgba(myColor, 0.5) }}>أنت: {teams[myTeam].name}</span>
         )}
       </div>
 
       <ScoreBar teams={teams} counts={s.counts} controlIdx={s.control} pathMode={pathMode} />
 
       {s.phase === 'select' && (
-        <div className="path-select-hint" style={ctrl ? { borderColor: rgba(ctrl.color, 0.5), color: ctrl.color, background: rgba(ctrl.color, 0.08) } : {}}>
-          {canSelect ? '🗺 دوركم — اضغط على أي حرف لم يُؤخذ بعد' : `🗺 ${ctrl?.name ?? 'الفريق'} يختار الحرف التالي…`}
+        <div className="path-select-hint" style={ctrl ? { borderColor: rgba(ctrl.color, 0.5), color: ink(ctrl.color), background: rgba(ctrl.color, 0.08) } : {}}>
+          {canSelect ? 'دوركم — اضغط على أي حرف لم يُؤخذ بعد' : `${ctrl?.name ?? 'الفريق'} يختار الحرف التالي…`}
         </div>
       )}
 
       {r && s.phase === 'result' && (
         <div className={`result-flash ${r.correct ? 'flash-correct' : 'flash-wrong'} pop-in`}>
-          {r.correct ? `✅ ${teams[r.team]?.name} — إجابة صحيحة!`
-            : r.noBuzz ? `⏱ لم يضغط أحد — الإجابة: ${r.answer}`
-              : r.timeout ? `⏰ انتهى الوقت — الصواب: ${r.answer}`
-                : `❌ خطأ — الصواب: ${r.answer}`}
+          {r.correct ? `✓ ${teams[r.team]?.name} — إجابة صحيحة!`
+            : r.noBuzz ? `لم يضغط أحد — الإجابة: ${r.answer}`
+              : r.stealNext ? `${r.timeout ? 'انتهى الوقت' : '✕ خطأ'} — فرصة السرقة للفريق الآخر`
+                : r.timeout ? `انتهى الوقت — الصواب: ${r.answer}`
+                  : `✕ خطأ — الصواب: ${r.answer}`}
         </div>
       )}
 
@@ -161,21 +163,21 @@ export default function HuroofRoom({ onExit }) {
       {s.phase === 'buzzing' && q && (
         <div className="buzzer-overlay">
           <div className="buzzer-card">
-            <div className="letter-badge" style={{ background: 'var(--huroof-accent)' }}>{letter}</div>
-            <div className="buzzer-badge">⚡ اضغط الجرس أولاً!</div>
+            <div className="letter-badge" style={{ background: 'var(--huroof-accent-fill)' }}>{letter}</div>
+            <div className="buzzer-badge">اضغط الجرس أولاً!</div>
             {q.category && <div className="q-category">{q.category}</div>}
             <QText q={q} className="q-text" />
             <Timer key={timerKey(s.timer)} {...tp} />
             <div className="buzzer-team-grid">
               {tv ? <p className="huroof-tv-wait">اضغطوا الجرس من جوالاتكم!</p> : (
               <button className="buzzer-btn huroof-room-buzz"
-                style={{ '--bt': myColor, '--bt-dim': rgba(myColor, 0.2), '--bt-glow': rgba(myColor, 0.45) }}
+                style={{ '--bt': fill(myColor), '--bt-dim': rgba(myColor, 0.2), '--bt-glow': rgba(myColor, 0.45) }}
                 onClick={() => { navigator.vibrate?.(40); room.act('buzz'); }}>
                 🔔 {teams[myTeam]?.name}
               </button>
               )}
             </div>
-            {s.isHost && <button className="skip-q-btn" onClick={() => room.act('skip')}>🔄 سؤال آخر لنفس الحرف</button>}
+            {s.isHost && <button className="skip-q-btn" onClick={() => room.act('skip')}>سؤال آخر لنفس الحرف</button>}
           </div>
         </div>
       )}
@@ -183,11 +185,11 @@ export default function HuroofRoom({ onExit }) {
       {(s.phase === 'answering' || (s.phase === 'result' && q && s.answering !== null && !r?.noBuzz)) && q && ans && (
         <div className="buzzer-overlay">
           <div className="buzzer-card">
-            {s.isSteal && <div className="steal-pill">⚡ فرصة السرقة</div>}
-            <div className="buzzer-badge" style={{ color: ans.color }}>
+            {s.isSteal && <div className="steal-pill">فرصة السرقة</div>}
+            <div className="buzzer-badge" style={{ color: ink(ans.color) }}>
               {ans.name}{s.buzzedBy && !s.isSteal ? ` — ضغط ${s.buzzedBy}` : ''}
             </div>
-            <div className="letter-badge" style={{ background: ans.color }}>{letter}</div>
+            <div className="letter-badge" style={{ background: fill(ans.color) }}>{letter}</div>
             <div className="q-hint">الإجابة تبدأ بحرف «{letter}»</div>
             <QText q={q} className="q-text" />
             {s.phase === 'answering' && <Timer key={timerKey(s.timer)} {...tp} />}

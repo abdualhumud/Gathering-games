@@ -14,6 +14,8 @@ import './AuctionPage.css';
 const POINTS = { 1: 200, 2: 400, 3: 600 };
 const ORDER = [1, 1, 2, 2, 3, 3];               // 6 lots per category: 2 × 200, 2 × 400, 2 × 600
 const TEAM_COLORS = ['#2f62e8', '#ea6a12'];
+/** Team colours for text on light surfaces (orange darkened to pass WCAG AA). */
+const TEAM_INK = ['#2f62e8', '#c2410c'];
 const MAX_BID = 40;
 const ROUND_OPTS = [6, 12, 18, 36];
 const BID_TIME_OPTS = [0, 10, 15];
@@ -198,6 +200,11 @@ export default function AuctionPage() {
               </div>
             </div>
           </div>
+          {/* On one-column layouts the start button follows the options directly
+              (a sticky bar there sat on top of the option rows). */}
+          <div className="auc-startbar inline">
+            <button className="auc-go" onClick={start}>افتح المزاد</button>
+          </div>
         </section>
 
         <aside className="auc-card auc-how">
@@ -220,7 +227,7 @@ export default function AuctionPage() {
         </aside>
       </div>
 
-      <div className="auc-startbar">
+      <div className="auc-startbar sticky">
         <button className="auc-go" onClick={start}>افتح المزاد</button>
       </div>
     </div>
@@ -402,7 +409,7 @@ function Game({ g, setG, onExit }) {
 
       {g.phase === 'pick' && (
         <section className="auc-board-wrap">
-          <p className="auc-turn-line"><i style={{ background: TEAM_COLORS[g.picker] }} />دور <b style={{ color: TEAM_COLORS[g.picker] }}>{g.names[g.picker]}</b> — اختاروا خانة للمزاد</p>
+          <p className="auc-turn-line"><i style={{ background: TEAM_COLORS[g.picker] }} />دور <b style={{ color: TEAM_INK[g.picker] }}>{g.names[g.picker]}</b> — اختاروا خانة للمزاد</p>
           <div className="auc-board">
             {g.board.map((col, c) => (
               <div className="auc-row" key={col.cat}>
@@ -442,7 +449,7 @@ function Game({ g, setG, onExit }) {
                 <Gavel className="strike" />
                 <div>
                   <p className="auc-sold-k">{g.lotPowers.stolen ? 'سُرق المزاد!' : g.locked ? 'قُفل المزاد!' : 'رسى المزاد!'}</p>
-                  <p className="auc-sold-t"><b style={{ color: TEAM_COLORS[g.bidder] }}>{g.names[g.bidder]}</b> {g.lotPowers.stolen ? 'أخذوه' : 'يلتزمون'} بذكر <span className="auc-num-big">{g.needed}</span></p>
+                  <p className="auc-sold-t"><b style={{ color: TEAM_INK[g.bidder] }}>{g.names[g.bidder]}</b> {g.lotPowers.stolen ? 'أخذوه' : 'يلتزمون'} بذكر <span className="auc-num-big">{g.needed}</span></p>
                 </div>
               </div>
               <div className="auc-sold-powers">
@@ -541,7 +548,7 @@ function BidStage({ g, pad, setPad, raise, withdraw, undoBid, armLock }) {
         <div className="auc-bid-center">
           <span className="auc-bid-k">{opening ? 'افتتاح المزاد' : 'أعلى مزايدة'}</span>
           <span className="auc-bid-num">{opening ? '؟' : g.bid}</span>
-          {!opening && <span className="auc-bid-by" style={{ color: TEAM_COLORS[g.bidder] }}>{g.names[g.bidder]}</span>}
+          {!opening && <span className="auc-bid-by" style={{ color: TEAM_INK[g.bidder] }}>{g.names[g.bidder]}</span>}
           {g.bidTime > 0 && !opening && (
             <div className="auc-bid-timer">
               <Timer key={`${g.bids.length}`} duration={g.bidTime} running onEnd={withdraw} />
@@ -605,7 +612,7 @@ function GameOver({ g, onExit }) {
       <div className="auc-over-hero">
         <Gavel className="strike big" />
         <p className="auc-over-k">انتهى المزاد</p>
-        <h1 className="auc-over-t">{winner === null ? 'تعادل!' : <>الفوز لـ <span style={{ color: TEAM_COLORS[winner] }}>{g.names[winner]}</span></>}</h1>
+        <h1 className="auc-over-t">{winner === null ? 'تعادل!' : <>الفوز لـ <span style={{ color: TEAM_INK[winner] }}>{g.names[winner]}</span></>}</h1>
       </div>
       <div className="auc-over-paddles">
         {g.names.map((n, i) => (
@@ -614,7 +621,7 @@ function GameOver({ g, onExit }) {
       </div>
       <section className="auc-card auc-stats">
         <table>
-          <thead><tr><th /> {g.names.map((n, i) => <th key={i} style={{ color: TEAM_COLORS[i] }}>{n}</th>)}</tr></thead>
+          <thead><tr><th /> {g.names.map((n, i) => <th key={i} style={{ color: TEAM_INK[i] }}>{n}</th>)}</tr></thead>
           <tbody>{rows.map(([label, f]) => <tr key={label}><td>{label}</td>{g.stats.map((st, i) => <td key={i}>{f(st)}</td>)}</tr>)}</tbody>
         </table>
       </section>
@@ -625,8 +632,8 @@ function GameOver({ g, onExit }) {
             {g.history.map((h, i) => (
               <li key={i}>
                 <span className={`auc-log-mark ${h.ok ? 'ok' : 'no'}`}>{h.ok ? '✓' : '✕'}</span>
-                <span className="auc-log-txt"><b style={{ color: TEAM_COLORS[h.team] }}>{g.names[h.team]}</b> · {h.prompt} <small>({h.count}/{h.needed})</small></span>
-                <span className="auc-log-pts auc-ltr" style={{ color: TEAM_COLORS[h.receiver] }}>+{fmt(h.pts)}</span>
+                <span className="auc-log-txt"><b style={{ color: TEAM_INK[h.team] }}>{g.names[h.team]}</b> · {h.prompt} <small>({h.count}/{h.needed})</small></span>
+                <span className="auc-log-pts auc-ltr" style={{ color: TEAM_INK[h.receiver] }}>+{fmt(h.pts)}</span>
               </li>
             ))}
           </ol>

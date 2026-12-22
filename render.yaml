@@ -6,7 +6,7 @@ services:
     name: gathering-games
     runtime: node
     plan: free
-    buildCommand: npm install && npm --prefix client install && npm --prefix client run build
+    buildCommand: npm ci && npm --prefix client ci && npm --prefix client run build
     startCommand: npm start
     healthCheckPath: /api/health
     autoDeploy: true

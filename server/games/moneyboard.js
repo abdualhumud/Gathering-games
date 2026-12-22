@@ -63,6 +63,7 @@ class MoneyBoardGame extends BaseGame {
   handle(player, type, data) {
     switch (type) {
       case 'team': {
+        if (player.role === 'display') return 'شاشة العرض لا تلعب';
         if (this.phase !== 'lobby') return 'لا يمكن تغيير الفريق بعد البدء';
         if (!TEAMS.includes(data.team)) return 'فريق غير صالح';
         player.team = data.team;

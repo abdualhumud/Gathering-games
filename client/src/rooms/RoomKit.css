@@ -13,8 +13,9 @@
   color: var(--text);
 }
 .rk-theme-asbiq { --rk-accent: #2f62e8; --rk-ink: #fff; }
-.rk-theme-money { --rk-accent: #b7791f; --rk-ink: #fff; }
-.rk-theme-huroof { --rk-accent: #16a34a; --rk-ink: #fff; }
+.rk-theme-money { --rk-accent: #a16207; --rk-ink: #fff; }
+.rk-theme-huroof { --rk-accent: #15803d; --rk-ink: #fff; }
+/* Team colours are bright (made for fills) — darken them for text / white-on-colour. */
 
 .rk-label { font-size: 0.85rem; font-weight: 800; color: var(--text); margin-top: 4px; }
 .rk-input {
@@ -49,10 +50,10 @@
 }
 .rk-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.08); }
 .rk-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-.rk-btn.ghost { background: transparent; color: var(--rk-accent); border: 1px solid color-mix(in srgb, var(--rk-accent) 50%, transparent); }
+.rk-btn.ghost { background: transparent; color: color-mix(in srgb, var(--rk-accent) 85%, #000); border: 1px solid color-mix(in srgb, var(--rk-accent) 50%, transparent); }
 .rk-btn.small { padding: 9px 14px; font-size: 0.85rem; border-radius: 11px; }
 .rk-btn.wide { width: 100%; }
-.rk-link { background: none; border: none; color: var(--rk-accent); font-family: inherit; font-weight: 800; font-size: 0.82rem; cursor: pointer; padding: 2px 4px; }
+.rk-link { background: none; border: none; color: var(--rk-accent); font-family: inherit; font-weight: 800; font-size: 0.82rem; cursor: pointer; padding: 10px 8px; margin: -8px -4px; min-height: 40px; }
 .rk-link.center { align-self: center; margin-top: 4px; color: var(--muted); }
 
 .rk-or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 0.8rem; font-weight: 700; margin: 4px 0; }
@@ -64,7 +65,7 @@
   color: var(--text); background: var(--surface);
   border: 2px solid color-mix(in srgb, var(--tc) 30%, #fff);
 }
-.rk-team.on { color: #fff; border-color: var(--tc); background: var(--tc); }
+.rk-team.on { color: #fff; border-color: var(--tc); background: color-mix(in srgb, var(--tc) 80%, #000); }
 
 .rk-error { padding: 10px 12px; border-radius: 12px; background: var(--red-dim); border: 1px solid rgba(220, 38, 38, 0.25); color: var(--red); font-weight: 700; font-size: 0.88rem; text-align: center; }
 .rk-notice { padding: 10px 12px; border-radius: 12px; background: #fff7e6; border: 1px solid #f3d9a4; color: #8a5a00; font-weight: 700; font-size: 0.88rem; text-align: center; }
@@ -94,17 +95,18 @@
 .rk-groups { display: flex; flex-direction: column; gap: 10px; }
 .rk-groups.teams { display: grid; grid-template-columns: 1fr 1fr; }
 .rk-group { --tc: var(--rk-accent); display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--tc); }
-.rk-group-head { display: flex; align-items: center; justify-content: space-between; font-weight: 900; color: var(--tc); font-size: 0.92rem; padding-bottom: 4px; }
+.rk-group-head { display: flex; align-items: center; justify-content: space-between; font-weight: 900; color: color-mix(in srgb, var(--tc) 66%, #000); font-size: 0.92rem; padding-bottom: 4px; }
 .rk-player { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; background: var(--surface2); }
 .rk-player.away { opacity: 0.5; }
-.rk-avatar { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; font-weight: 900; font-size: 0.85rem; color: #fff; background: var(--tc); flex: none; }
+.rk-avatar { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; font-weight: 900; font-size: 0.85rem; color: #fff; background: color-mix(in srgb, var(--tc) 80%, #000); flex: none; }
 .rk-pname { flex: 1; font-weight: 800; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rk-tag { font-size: 0.66rem; font-weight: 900; padding: 2px 7px; border-radius: 8px; background: #fff4dc; color: #9a6400; }
 .rk-tag.you { background: var(--surface3); color: var(--text); }
 .rk-tag.away { background: var(--red-dim); color: var(--red); }
-.rk-kick { background: none; border: none; color: var(--faint); cursor: pointer; font-size: 0.8rem; padding: 2px 4px; }
-.rk-kick:hover { color: #ef4444; }
-.rk-empty { font-size: 0.8rem; color: var(--faint); text-align: center; padding: 8px; }
+.rk-kick { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.85rem; min-width: 40px; min-height: 40px; padding: 4px 8px; border-radius: 8px; }
+.rk-kick:hover { color: var(--red); background: var(--red-dim); }
+.rk-kick:hover { color: #dc2626; }
+.rk-empty { font-size: 0.8rem; color: var(--muted); text-align: center; padding: 8px; }
 .rk-wait { text-align: center; color: var(--muted); font-weight: 700; animation: rkBlink 1.8s infinite; }
 .rk-actions { display: flex; gap: 10px; }
 .rk-actions .rk-btn { flex: 1; }
@@ -146,7 +148,7 @@
 .rk-code.big { flex-direction: row; justify-content: center; gap: 28px; padding: 24px; background: var(--surface); border-style: solid; }
 .rk-code-text { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .rk-code.big .rk-code-value { font-size: 4rem; letter-spacing: 0.2em; }
-.rk-screen-line { font-size: 0.85rem; font-weight: 800; color: var(--green); background: var(--green-dim); border-radius: 10px; padding: 7px 12px; text-align: center; }
+.rk-screen-line { font-size: 0.85rem; font-weight: 800; color: var(--green-ink); background: var(--green-dim); border-radius: 10px; padding: 7px 12px; text-align: center; }
 .rk-screen-line.away { color: var(--red); background: var(--red-dim); }
 .rk-tag.captain { background: var(--rk-accent); color: var(--rk-ink, #fff); }
 .rk-link.small { font-size: 0.72rem; padding: 0 2px; }

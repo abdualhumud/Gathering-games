@@ -87,6 +87,7 @@ class HuroofGame extends BaseGame {
   handle(player, type, data) {
     switch (type) {
       case 'team': {
+        if (player.role === 'display') return 'شاشة العرض لا تلعب';
         if (this.phase !== 'lobby') return 'لا يمكن تغيير الفريق بعد البدء';
         if (data.team !== 0 && data.team !== 1) return 'فريق غير صالح';
         player.team = data.team;
@@ -200,7 +201,8 @@ class HuroofGame extends BaseGame {
     }
     const res = { correct: false, timeout, answer: this.question.answer, team: this.answering, by: this.answeredBy };
     if (this.queue.length) {
-      this.result = res;
+      // the other team still gets a steal: the answer must stay hidden until then
+      this.result = { ...res, answer: undefined, stealNext: true };
       this.phase = 'result';
       this.after(STEAL_GAP_MS, () => {
         this.answering = this.queue.shift();
@@ -243,7 +245,7 @@ class HuroofGame extends BaseGame {
   finish() { this.stopTimer(); this.phase = 'over'; }
 
   view() {
-    const showAnswer = this.phase === 'result';
+    const showAnswer = this.phase === 'result' && !(this.result && this.result.stealNext);
     return {
       phase: this.phase,
       winMode: this.winMode,
