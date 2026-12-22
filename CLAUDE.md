@@ -377,6 +377,8 @@ from the default branch); rooms are in memory and reset on restart/deploy.
   **never** trusted (it let anyone bypass every per-IP limit). On Render (env `RENDER`) the IP is `CF-Connecting-IP`
   (set by Render's Cloudflare edge), else the last XFF hop; elsewhere the TCP peer, or the header named in `GG_IP_HEADER`
   (last hop) when you run behind your own proxy. `trust proxy` 1 is only used for `req.secure` (HSTS).
+  `GET /api/ip` returns the caller's own IP as the limits see it — verified on Render (Dec 2026): real public IPs,
+  a forged `X-Forwarded-For` is ignored and Cloudflare rejects a forged `CF-Connecting-IP`.
 - **Input:** every handler is wrapped and validated; names/team names go through `cleanName`
   (strips control, `<>`, zero-width, bidi-override, Arabic letter mark, soft hyphen, Hangul fillers, variation selectors —
   an invisible-only name is refused; max 20). Answers never leave the server before the question resolves; tokens are
