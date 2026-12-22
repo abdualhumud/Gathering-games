@@ -356,8 +356,10 @@ localhost → on `*.github.io` the Render server `https://gathering-games.onrend
 in socket.js) → otherwise same origin (when the server hosts the site). Players can still paste another
 address in the room screen («عنوان الخادم»).
 `render.yaml` deploys one free Render web service that builds the client and serves both the
-site (`/Gathering-games/`) and the sockets. Free instances sleep after ~15 min idle (first
-request takes ~1 min); rooms are in memory and reset on restart/deploy.
+site (`/Gathering-games/`, and also directly at `/` with no redirect — https://gathering-games.onrender.com is the
+shareable link that doesn't show the GitHub account) and the sockets. Free instances sleep after ~15 min idle (first
+request takes ~30–60 s), so `.github/workflows/keep-awake.yml` pings `/api/health` every 10 min (scheduled workflows run
+from the default branch); rooms are in memory and reset on restart/deploy.
 
 ---
 

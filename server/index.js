@@ -120,11 +120,11 @@ app.get('/api/categories', (req, res) => res.json({ categories: VALID_CATEGORIES
 
 // ── Static client (when the server also hosts the site) ───────────────────────
 // The client is built with base "/Gathering-games/" (GitHub Pages), so serve it
-// there and redirect the bare root.
+// there — and also straight at the bare root (no redirect hop; asset URLs are absolute).
 const dist = path.join(__dirname, '../client/dist');
 if (fs.existsSync(path.join(dist, 'index.html'))) {
   app.use('/Gathering-games', express.static(dist, { maxAge: '1h', index: 'index.html' }));
-  app.get('/', (req, res) => res.redirect('/Gathering-games/'));
+  app.get('/', (req, res) => res.set('Cache-Control', 'no-cache').sendFile(path.join(dist, 'index.html')));
   app.get('/Gathering-games/*', (req, res) => res.sendFile(path.join(dist, 'index.html')));
 } else {
   app.get('/', (req, res) => res.type('text').send('Gathering Games server is running. See /api/health'));
