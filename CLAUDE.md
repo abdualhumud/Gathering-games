@@ -121,7 +121,7 @@ Every question object has this shape:
 - Options are **shuffled whenever a question is drawn** (`withShuffledOptions`) — the
   source files list the correct answer first, so never show `options` unshuffled.
 
-**Bank size:** 8,422 text questions in 80 categories + the «صور وكلمات» category (305 picture puzzles turned into
+**Bank size:** 8,377 text questions in 80 categories + the «صور وكلمات» category (305 picture puzzles turned into
 multiple-choice questions by `pictureQuestions()` in server/questions.js: `pics` field, ids 300000+, `letter: null` so Huroof
 skips them; `QText` renders `pics` via `components/PicRow.jsx`, and `publicQuestion` forwards `pics` online).
 Files 45–49 (Dec 2026) added 30 categories inspired by asbghm.com's list: الحرمين الشريفين، المناطق (الجنوبية/الشرقية/
@@ -130,9 +130,11 @@ Files 45–49 (Dec 2026) added 30 categories inspired by asbghm.com's list: ال
 رموز وطنية، عالم الطيران، طب عام، طب الأسنان، سوبرماركت، كرة السلة، رياضات قتالية. Keep each bank file < 1000 lines
 (loader ids are 200000 + fileIndex × 1000).
 
-**Difficulty (reviewed by hand, 3 levels):** 1 سهل / 2 متوسط / 3 صعب — currently 3,221 / 3,241 / 2,265 (incl. pictures) after a full re-rating of every question (Dec 2026, rated for an
+**Difficulty (reviewed by hand, 3 levels):** 1 سهل / 2 متوسط / 3 صعب — currently 3,190 / 3,222 / 2,270 (incl. pictures) after a full re-rating of every question (Dec 2026, rated for an
 average Saudi adult at a gathering), and every category has ≥ 12 questions at each level. Files 50–55 hold gap-fill questions
-from that review. Picture puzzle levels come from the `LEVELS` map in server/pictures.js.
+from that review. Picture puzzle levels come from the `LEVELS` map in server/pictures.js. The same review fixed ~240 wrong/ambiguous/stale/
+duplicate questions (duplicate bank lines were replaced in place — never delete bank lines, ids are line-based) and removed the
+place names that gave away the dialect passages in «اسمع واعرف».
 Bank files carry the digit on each line; the original `questions_*.js` files get theirs from
 `server/difficulty.js` (EASY / HARD sets, default 2, plus `REVIEW_EXCLUDED` ids dropped in the
 review). When adding questions, rate honestly: 1 = most people know it, 3 = specialist/trivia buff.

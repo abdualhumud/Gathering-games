@@ -1,6 +1,6 @@
 // Technology & Computers questions
 const technologyQuestions = [
-  { id: 1701, text: "من اخترع شبكة الإنترنت؟", answer: "تيم برنرز لي", letter: "ت", category: "تكنولوجيا وحاسوب", options: ["تيم برنرز لي", "بيل غيتس", "ستيف جوبز", "مارك زوكربيرغ"] },
+  { id: 1701, text: "من اخترع الشبكة العنكبوتية العالمية (الويب)؟", answer: "تيم برنرز لي", letter: "ت", category: "تكنولوجيا وحاسوب", options: ["تيم برنرز لي", "بيل غيتس", "ستيف جوبز", "مارك زوكربيرغ"] },
   { id: 1702, text: "في أي عام أُطلق نظام الويب العالمي (WWW)؟", answer: "1991", letter: "١", category: "تكنولوجيا وحاسوب", options: ["1991", "1985", "1995", "2000"] },
   { id: 1703, text: "من أسس شركة مايكروسوفت؟", answer: "بيل غيتس وبول آلن", letter: "ب", category: "تكنولوجيا وحاسوب", options: ["بيل غيتس وبول آلن", "ستيف جوبز وستيف وزنياك", "لاري بيج وسيرجي برين", "مارك زوكربيرغ"] },
   { id: 1704, text: "من أسس شركة آبل؟", answer: "ستيف جوبز وستيف وزنياك", letter: "س", category: "تكنولوجيا وحاسوب", options: ["ستيف جوبز وستيف وزنياك", "بيل غيتس وبول آلن", "لاري إليسون", "مايكل ديل"] },
@@ -27,7 +27,7 @@ const technologyQuestions = [
   { id: 1725, text: "ما هو اسم المساعد الذكي من آبل؟", answer: "سيري", letter: "س", category: "تكنولوجيا وحاسوب", options: ["سيري", "أليكسا", "كورتانا", "غوغل أسيستانت"] },
   { id: 1726, text: "ما هو اسم المساعد الذكي من أمازون؟", answer: "أليكسا", letter: "أ", category: "تكنولوجيا وحاسوب", options: ["أليكسا", "سيري", "كورتانا", "بيكسبي"] },
   { id: 1727, text: "ما هو اختصار USB؟", answer: "ناقل التسلسلي الشامل", letter: "ن", category: "تكنولوجيا وحاسوب", options: ["ناقل التسلسلي الشامل", "الذاكرة العالمية", "البيانات الموحدة", "المعالج الشامل"] },
-  { id: 1728, text: "ما هو اسم أول حاسوب شخصي تجاري ناجح؟", answer: "آبل II", letter: "آ", category: "تكنولوجيا وحاسوب", options: ["آبل II", "IBM PC", "Commodore 64", "Altair 8800"] },
+  { id: 1728, text: "ما هو اسم أول حاسوب شخصي تجاري ناجح؟", answer: "آبل II", letter: "آ", category: "تكنولوجيا وحاسوب", options: ["آبل II", "IBM PC", "Commodore 64", "ماكنتوش"] },
   { id: 1729, text: "ما هي أسرع سرعة إنترنت متاحة حالياً؟", answer: "10 جيجابت/ثانية", letter: "١", category: "تكنولوجيا وحاسوب", options: ["10 جيجابت/ثانية", "1 جيجابت/ثانية", "100 ميجابت/ثانية", "1 تيرابت/ثانية"] },
   { id: 1730, text: "ما هو اسم تقنية الاتصال اللاسلكي للمسافات القصيرة؟", answer: "بلوتوث", letter: "ب", category: "تكنولوجيا وحاسوب", options: ["بلوتوث", "واي فاي", "NFC", "إنفراريد"] },
   { id: 1731, text: "ما هو اسم الشركة التي تصنع معالجات إنتل؟", answer: "إنتل", letter: "إ", category: "تكنولوجيا وحاسوب", options: ["إنتل", "AMD", "ARM", "Qualcomm"] },
@@ -87,7 +87,7 @@ const technologyQuestions = [
   { id: 1785, text: "ما هو اسم منصة ميتا (فيسبوك) للواقع الافتراضي؟", answer: "Meta Quest", letter: "M", category: "تكنولوجيا وحاسوب", options: ["Meta Quest", "PlayStation VR", "HTC Vive", "Valve Index"] },
   { id: 1786, text: "ما هو الرقم العشري الذي يقابل FF في نظام الست عشري؟", answer: "255", letter: "٢", category: "تكنولوجيا وحاسوب", options: ["255", "256", "240", "128"] },
   { id: 1787, text: "ما هو اسم أشهر لغة برمجة لتطبيقات الآيفون؟", answer: "Swift", letter: "S", category: "تكنولوجيا وحاسوب", options: ["Swift", "Kotlin", "Objective-C", "Dart"] },
-  { id: 1788, text: "ما هو اسم أشهر لغة برمجة لتطبيقات أندرويد؟", answer: "Kotlin", letter: "K", category: "تكنولوجيا وحاسوب", options: ["Kotlin", "Swift", "Java", "C#"] },
+  { id: 1788, text: "ما اللغة التي أعلنتها غوغل عام 2019 اللغة المفضلة لتطوير تطبيقات أندرويد؟", answer: "Kotlin", letter: "K", category: "تكنولوجيا وحاسوب", options: ["Kotlin", "Swift", "C#", "Ruby"] },
   { id: 1789, text: "ما هو اسم منصة التسوق الإلكتروني الأشهر في الوطن العربي؟", answer: "أمازون والنون", letter: "أ", category: "تكنولوجيا وحاسوب", options: ["أمازون والنون", "علي بابا فقط", "شي إن فقط", "إيباي فقط"] },
   { id: 1790, text: "ما هو اسم أول حاسوب تجاري في العالم؟", answer: "UNIVAC I عام 1951", letter: "U", category: "تكنولوجيا وحاسوب", options: ["UNIVAC I عام 1951", "IBM 701", "ENIAC", "Colossus"] },
   { id: 1791, text: "ما هو اسم تقنية النظارات الذكية من جوجل؟", answer: "Google Glass", letter: "G", category: "تكنولوجيا وحاسوب", options: ["Google Glass", "Apple Vision", "Meta Glasses", "Microsoft HoloLens"] },

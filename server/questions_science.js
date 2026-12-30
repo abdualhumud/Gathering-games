@@ -98,7 +98,7 @@ const scienceQuestions = [
   },
   {
     id: 213,
-    text: "ما اسم أصغر عنصر في الجدول الدوري؟",
+    text: "ما اسم أخف عنصر في الجدول الدوري؟",
     answer: "الهيدروجين",
     letter: "ه",
     category: "علوم",
