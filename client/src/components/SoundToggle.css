@@ -1,5 +1,7 @@
+/* The mute button never floats over the page (it used to sit over the game timers on tablets):
+   on every screen size it lives in its own 60px strip under the page. */
 .sound-toggle {
-  position: fixed; top: 14px; left: 14px; z-index: 300;
+  position: absolute; bottom: 10px; right: 14px; z-index: 5;
   width: 40px; height: 40px; border-radius: 50%;
   display: grid; place-items: center;
   background: var(--surface); color: var(--muted);
@@ -7,10 +9,5 @@
 }
 .sound-toggle:hover { color: var(--text); }
 .sound-toggle svg { width: 20px; height: 20px; }
-/* Phones: the mute button sits in its own 60px strip under the page instead of
-   floating over it, so it never covers options, buzzers or score strips. */
-@media (max-width: 720px) {
-  .sound-toggle { position: absolute; top: auto; bottom: 10px; left: auto; right: 14px; }
-  #root:has(> .sound-toggle) { position: relative; padding-bottom: 60px; }
-  #root:has(> .sound-toggle) > :not(.sound-toggle) { min-height: calc(100vh - 60px); min-height: calc(100dvh - 60px); }
-}
+#root:has(> .sound-toggle) { position: relative; padding-bottom: 60px; }
+#root:has(> .sound-toggle) > :not(.sound-toggle) { min-height: calc(100vh - 60px); min-height: calc(100dvh - 60px); }

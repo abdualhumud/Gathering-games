@@ -333,8 +333,13 @@ function BuzzerOverlay({ teams, letter, question, onBuzz, timerRun, onTimeout, o
 }
 
 // ── Answer Overlay ─────────────────────────────────────────────────────────────
-function AnswerOverlay({ question, letter, team, isSteal, selAns, onAnswer, timerRun, onTimeout, timerKey }) {
+// حروف never shows options: the team answers aloud and the presenter judges ✓ / ✕.
+// «اضغط مطوّلاً» shows the answer only while held (so the stealing team doesn't see it).
+function AnswerOverlay({ question, letter, team, isSteal, selAns, onJudge, timerRun, onTimeout, timerKey }) {
   const revealed = selAns !== null;
+  const [peek, setPeek] = useState(false);
+  const hold = { onPointerDown: () => setPeek(true), onPointerUp: () => setPeek(false), onPointerLeave: () => setPeek(false),
+    onPointerCancel: () => setPeek(false), onContextMenu: e => e.preventDefault() };
   return (
     <div className="buzzer-overlay">
       <div className="buzzer-card">
@@ -351,20 +356,18 @@ function AnswerOverlay({ question, letter, team, isSteal, selAns, onAnswer, time
           onEnd={onTimeout}
           key={timerKey}
         />
-        <div className="opts-grid">
-          {question?.options?.map((opt, i) => {
-            const isRight = opt === question.answer;
-            const cls = !revealed ? '' : isRight ? 'opt-correct' : selAns === i ? 'opt-wrong' : 'opt-dim';
-            return (
-              <button key={i}
-                className={`opt-btn ${cls}`}
-                onClick={() => !revealed && onAnswer(i)}
-                disabled={revealed}>
-                {opt}
-              </button>
-            );
-          })}
-        </div>
+        {!revealed && (
+          <>
+            <p className="q-hint">جاوبوا بصوت عالٍ — والمقدّم يحكم</p>
+            <div className="huroof-judge">
+              <button className="btn-green" onClick={() => onJudge(true)}>✓ صح</button>
+              <button className="btn-secondary huroof-wrong" onClick={() => onJudge(false)}>✕ خطأ</button>
+            </div>
+            <button type="button" className="huroof-peek" {...hold}>
+              {peek ? <>الإجابة: <b>{question?.answer}</b></> : 'للمقدّم: اضغط مطوّلاً لرؤية الإجابة'}
+            </button>
+          </>
+        )}
       </div>
     </div>
   );
@@ -376,6 +379,7 @@ function ResultFlash({ result }) {
   const cls = result.correct ? 'flash-correct' : 'flash-wrong';
   let text;
   if (result.correct)      text = `✓ ${result.teamName} — إجابة صحيحة!`;
+  else if (result.stealNext) text = `${result.timeout ? 'انتهى الوقت' : '✕ خطأ'} — فرصة السرقة للفريق الآخر`;
   else if (result.noBuzz)  text = `لم يضغط أحد — الإجابة: ${result.answer}`;
   else if (result.timeout) text = `انتهى الوقت — الصواب: ${result.answer}`;
   else                     text = `✕ خطأ — الصواب: ${result.answer}`;
@@ -501,7 +505,8 @@ function useGame(teams, pathMode) {
     const res = { correct: false, timeout, answer: question?.answer };
     const queue = queueRef.current;
     if (queue.length > 0) {
-      setResult(res);
+      // the other team still gets a steal — don't show the answer yet
+      setResult({ ...res, answer: undefined, stealNext: true });
       setPhase('result');
       later(() => {
         const next = queue[0];
@@ -523,10 +528,7 @@ function useGame(teams, pathMode) {
   // Stable callbacks (Timer restarts its interval whenever onEnd changes)
   const latest = useRef({});
   useEffect(() => { latest.current = { resolve, noBuzzImpl, question }; });
-  const answer = useCallback((aIdx) => {
-    const { resolve: r, question: q } = latest.current;
-    r(q?.options?.[aIdx] === q?.answer, false, aIdx);
-  }, []);
+  const judge = useCallback((correct) => latest.current.resolve(correct, false, correct ? 1 : 0), []);
   const answerTimeout = useCallback(() => latest.current.resolve(false, true, null), []);
   const noBuzz        = useCallback(() => latest.current.noBuzzImpl(), []);
 
@@ -542,7 +544,7 @@ function useGame(teams, pathMode) {
   return {
     grid, phase, activeIdx, controlIdx, answering, isSteal, attempt,
     question, selAns, result, timerRun, selectable, winInfo, counts,
-    buzz, noBuzz, answer, answerTimeout, selectHex, skipQuestion,
+    buzz, noBuzz, judge, answerTimeout, selectHex, skipQuestion,
   };
 }
 
@@ -669,7 +671,7 @@ function GameScreen({ teams, pathMode, onBack, onHome }) {
           team={answerTeam}
           isSteal={g.isSteal}
           selAns={g.selAns}
-          onAnswer={g.answer}
+          onJudge={g.judge}
           timerRun={g.timerRun}
           onTimeout={g.answerTimeout}
           timerKey={`t${g.attempt}`}

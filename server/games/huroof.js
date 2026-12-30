@@ -1,12 +1,14 @@
 // حروف (Huroof) — online hex letter grid, same rules as the local game (2 teams).
 // phase: lobby → pre → buzzing → answering → result → select → pre … → over
 //  • 5×5 hex grid (odd rows shifted right), first question on the centre hex.
-//  • Buzzing (12 s): any player buzzes for their team → that team answers (30 s).
+//  • Buzzing (12 s): any player buzzes for their team → that team TYPES its answer (30 s).
+//    No options are ever shown in حروف; answers are matched leniently (server/answerMatch.js).
 //  • Wrong / time-out → the other team gets a 15 s steal.  Nobody → hex stays free.
 //  • Correct → the team claims the hex and picks the next one.
 //  • Win: "path" — team 0 connects left↔right, team 1 top↔bottom;
 //         "majority" — most hexes when the grid is full.
 const { BaseGame, isIndex, publicQuestion } = require('./base');
+const { answerMatches } = require('../answerMatch');
 const { arabicLetters, shuffle, getQuestionsByLetter, getRandomQuestion } = require('../questions');
 
 const N = 5;
@@ -22,6 +24,9 @@ const TEAMS = [
   { name: 'الفريق الأخضر', color: '#22c55e' },
   { name: 'الفريق البرتقالي', color: '#f97316' },
 ];
+
+// حروف never shows options — they are not sent at all.
+const withoutOptions = ({ options, ...q }) => q;  // eslint-disable-line no-unused-vars
 
 function neighbours(idx) {
   const r = Math.floor(idx / N), c = idx % N;
@@ -125,9 +130,12 @@ class HuroofGame extends BaseGame {
         if (this.phase !== 'answering') return 'لا يوجد سؤال';
         if (player.team !== this.answering) return 'ليس دور فريقك';
         { const g = this.captainGate(player); if (g) return g; }
-        if (!isIndex(data.index, this.question.options.length)) return 'اختيار غير صالح';
+        if (typeof data.text !== 'string') return 'اكتب الإجابة';
+        const guess = data.text.replace(/[\u0000-\u001f\u007f<>\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, 60);
+        if (!guess) return 'اكتب الإجابة';
         this.answeredBy = player.name;
-        this.resolve(this.question.options[data.index] === this.question.answer, false, data.index);
+        this.guess = guess;
+        this.resolve(answerMatches(this.question.answer, guess), false, null);
         return null;
       }
       case 'skip': {
@@ -180,6 +188,7 @@ class HuroofGame extends BaseGame {
     this.queue = [];
     this.buzzedBy = null;
     this.answeredBy = null;
+    this.guess = null;
     this.phase = 'buzzing';
     this.countdown(BUZZER_TIME, () => this.unresolved({ noBuzz: true }));
   }
@@ -190,7 +199,7 @@ class HuroofGame extends BaseGame {
     if (correct) {
       const winner = this.answering;
       this.grid[this.activeIdx].owner = winner;
-      this.result = { correct: true, team: winner, answer: this.question.answer, by: this.answeredBy };
+      this.result = { correct: true, team: winner, answer: this.question.answer, by: this.answeredBy, guess: this.guess };
       this.phase = 'result';
       const path = this.winMode === 'path' ? findPath(this.grid, winner) : null;
       this.after(RESULT_MS, () => {
@@ -199,7 +208,7 @@ class HuroofGame extends BaseGame {
       });
       return;
     }
-    const res = { correct: false, timeout, answer: this.question.answer, team: this.answering, by: this.answeredBy };
+    const res = { correct: false, timeout, answer: this.question.answer, team: this.answering, by: this.answeredBy, guess: timeout ? null : this.guess };
     if (this.queue.length) {
       // the other team still gets a steal: the answer must stay hidden until then
       this.result = { ...res, answer: undefined, stealNext: true };
@@ -210,6 +219,7 @@ class HuroofGame extends BaseGame {
         this.selected = null;
         this.result = null;
         this.answeredBy = null;
+        this.guess = null;
         this.phase = 'answering';
         this.countdown(STEAL_TIME, () => this.resolve(false, true, null));
       });
@@ -259,7 +269,7 @@ class HuroofGame extends BaseGame {
       isSteal: this.isSteal,
       buzzedBy: this.buzzedBy || null,
       question: this.question && (this.phase === 'buzzing' || this.phase === 'answering' || this.phase === 'result')
-        ? { ...publicQuestion(this.question), ...(showAnswer ? { answer: this.question.answer } : {}) }
+        ? { ...withoutOptions(publicQuestion(this.question)), ...(showAnswer ? { answer: this.question.answer } : {}) }
         : null,
       selected: this.selected,
       result: this.result,

@@ -520,3 +520,16 @@
   .hex-row-odd   { margin-left: 59px; }
   .huroof-header, .score-bar, .path-select-hint, .result-flash { max-width: 900px; }
 }
+
+/* ── No options in حروف: presenter judges (local) / typed answer (online) ── */
+.huroof-judge { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-top: 6px; }
+.huroof-judge button { min-height: 54px; font-size: 1.1rem; font-weight: 900; border-radius: 14px; }
+.huroof-wrong { color: var(--red); border: 1.5px solid var(--red); background: var(--surface); }
+.huroof-peek { margin-top: 8px; min-height: 44px; padding: 8px 14px; border-radius: 12px; border: 1px dashed var(--border-strong);
+  background: var(--surface2); color: var(--muted); font-weight: 700; user-select: none; -webkit-user-select: none; touch-action: none; }
+.huroof-peek b { color: var(--ink); font-size: 1.1rem; }
+.huroof-type { display: flex; gap: 8px; width: 100%; margin-top: 6px; }
+.huroof-type .input-field { flex: 1; min-height: 48px; font-size: 1.1rem; }
+.huroof-type .btn-primary { min-height: 48px; padding: 0 20px; }
+.huroof-reveal { margin-top: 6px; text-align: center; line-height: 1.8; }
+.huroof-reveal b { font-size: 1.15rem; }

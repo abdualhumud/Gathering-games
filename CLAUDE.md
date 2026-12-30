@@ -208,7 +208,10 @@ Shared pieces exported for the room screen: `AsbiqLogo`, `AsbiqTopBar`, `AsbiqHu
 **Buzzer mechanic:**
 - Question is shown, 12-second buzzer phase where any team can buzz in
 - Then 30-second answer phase; if wrong, 15-second steal phase per remaining team
-- After answering, the correct option is highlighted green / wrong red
+- **No multiple-choice options in حروف, ever (owner rule).** Local: the team answers aloud and the presenter taps
+  «✓ صح / ✕ خطأ»; «للمقدّم: اضغط مطوّلاً» shows the answer only while held. Online: the answering team types its answer
+  (`answer {text}`), matched leniently by `server/answerMatch.js` (normalizeAnswer + «ال»/(…)/generic first word/«أو»
+  variants + 1–2 letter typos); `options` are stripped from the Huroof view. The answer stays hidden while a steal is pending.
 
 **Themes system (`client/src/data/huroof-themes.js`):**
 - Each theme exports CSS variable values injected into `:root` via `applyThemeCSS()`
@@ -288,7 +291,7 @@ Tajawal 800–900 for headings. Accents: اسبقهم `#2f62e8`, حروف `#16a3
 fills/borders; coloured *text* uses the `-ink` tokens (`--green-ink`, `--orange-ink`, `--gold-ink`, `--blue-ink`), and
 `.btn-green/-orange/-gold` fill with them so white labels stay readable. `--faint` is for decoration only, never for
 real text (use `--muted`). Touch targets ≥ 40 px. Back arrows in RTL point right («→ العودة»), forward arrows left
-(«التالي ←»). On screens ≤ 720 px `<SoundToggle>` sits in its own strip under the page instead of floating over content.
+(«التالي ←»). `<SoundToggle>` never floats: on every screen it sits in its own 60 px strip under the page (it used to cover the game timers on tablets).
 Huroof team colours are user-picked: `ink()` / `fill()` in `data/huroof-themes.js` (`--huroof-accent-ink/-fill`) darken
 them only as much as contrast needs.
 

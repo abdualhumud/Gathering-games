@@ -26,9 +26,11 @@ function Logo() {
 export default function HuroofRoom({ onExit }) {
   const room = useRoom('huroof');
   const s = room.state;
-  const [pick, setPick] = useState(null);
-  const pickKey = `${s?.question?.id}-${s?.answering}-${s?.isSteal}`;
-  const picked = pick && pick.key === pickKey ? pick.i : null;
+  // typed answer (حروف never shows options); `sent` remembers which turn we already answered
+  const [typed, setTyped] = useState({ key: '', text: '' });
+  const [sent, setSent] = useState('');
+  const turnKey = `${s?.question?.id}-${s?.answering}-${s?.isSteal}`;
+  const text = typed.key === turnKey ? typed.text : '';
   useCue(s?.phase === 'answering' && !s.isSteal ? `${s.question?.id}-${s.answering}` : null, 'buzz');
   useCue(s?.phase === 'result' && s.result && !s.result.noBuzz && !s.result.timeout ? `${s.question?.id}-${s.answering}-r` : null, s?.result?.correct ? 'correct' : 'wrong');
   useCue(s?.phase === 'over' ? 'over' : null, 'win');
@@ -193,20 +195,25 @@ export default function HuroofRoom({ onExit }) {
             <div className="q-hint">الإجابة تبدأ بحرف «{letter}»</div>
             <QText q={q} className="q-text" />
             {s.phase === 'answering' && <Timer key={timerKey(s.timer)} {...tp} />}
-            <div className="opts-grid">
-              {q.options.map((opt, i) => {
-                const revealed = s.phase === 'result';
-                const cls = !revealed ? (picked === i ? 'opt-picked' : '')
-                  : opt === q.answer ? 'opt-correct' : s.selected === i ? 'opt-wrong' : 'opt-dim';
-                const mine = s.answering === myTeam && s.phase === 'answering' && mayAct;
-                return (
-                  <button key={i} className={`opt-btn ${cls}`} disabled={!mine || picked !== null}
-                    onClick={() => { setPick({ key: pickKey, i }); room.act('answer', { index: i }); }}>
-                    {opt}
-                  </button>
-                );
-              })}
-            </div>
+            {s.phase === 'answering' && s.answering === myTeam && mayAct && (
+              <form className="huroof-type" onSubmit={e => {
+                e.preventDefault();
+                if (!text.trim() || sent === turnKey) return;
+                setSent(turnKey);
+                room.act('answer', { text: text.trim() }).then(res => { if (!res?.ok) setSent(''); });
+              }}>
+                <input className="input-field" dir="auto" autoFocus maxLength={60} autoComplete="off"
+                  placeholder={`اكتب الإجابة (تبدأ بـ «${letter}»)`} value={text}
+                  onChange={e => setTyped({ key: turnKey, text: e.target.value })} disabled={sent === turnKey} />
+                <button className="btn-primary" type="submit" disabled={!text.trim() || sent === turnKey}>أرسل</button>
+              </form>
+            )}
+            {s.phase === 'result' && r && !r.stealNext && (
+              <div className="huroof-reveal">
+                {r.guess && <p>كتبوا: <b dir="auto">{r.guess}</b></p>}
+                {r.answer && <p>الإجابة: <b>{r.answer}</b></p>}
+              </div>
+            )}
             {s.phase === 'answering' && s.answering !== myTeam && <p className="rk-wait">ينتظر إجابة {ans.name}…</p>}
             {s.phase === 'answering' && s.answering === myTeam && !mayAct && <p className="rk-wait">قائد فريقك هو من يجاوب — تشاوروا!</p>}
           </div>

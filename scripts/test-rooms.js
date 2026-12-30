@@ -148,20 +148,26 @@ async function testHuroof(url) {
     if (k === 1) {                     // team 1 buzzes, wrong; team 0 steals
       await b.act('buzz');
       await b.until(s => s.phase === 'answering');
-      const right = answerIndex(b.state.question);
+      assert(!('options' in b.state.question), 'حروف never sends options');
+      const right = byId.get(b.state.question.id).answer;
       a.history = [];
-      await b.act('answer', { index: (right + 1) % 4 });
+      assert.strictEqual((await b.act('answer', { index: 0 })).ok, false, 'an option index is not an answer');
+      await b.act('answer', { text: 'إجابة خاطئة تماما' });
       await a.until(s => s.phase === 'answering' && s.isSteal && s.answering === 0);
       const answerText = byId.get(a.state.question.id).answer;
       const gap = a.history.filter(s => s.phase === 'result');
       assert(gap.length && gap.every(s => s.result.stealNext && !('answer' in s.result) && !('answer' in s.question)),
         'answer hidden while the other team can still steal');
       assert(!a.history.some(s => JSON.stringify(s.result || {}).includes(answerText)), 'no answer text before the steal');
-      await a.act('answer', { index: right });
+      await a.act('answer', { text: right });
+      const ok = await a.until(s => s.phase === 'result' || s.phase === 'select' || s.phase === 'over');
+      assert(ok.phase !== 'result' || ok.result.correct, 'typed exact answer is correct');
     } else {
       await a.act('buzz');
       await a.until(s => s.phase === 'answering');
-      await a.act('answer', { index: answerIndex(a.state.question) });
+      // lenient: no «ال», no hamza, typo-free
+      const ans = byId.get(a.state.question.id).answer.replace(/^ال/, '').replace(/[أإآ]/g, 'ا');
+      await a.act('answer', { text: ans });
     }
     st = await a.until(s => s.phase === 'select' || s.phase === 'over');
     if (st.phase === 'over') break;
